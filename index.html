@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colorado broadband gaps | Public Data Lab</title>
+<style>
+:root{--ink:#19352f;--green:#106956;--cream:#f8f7f2;--line:#d8dfd9;--muted:#516760;--gold:#ecac64;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1170px;margin:auto;padding:0 32px}
+header{background:#122f29;color:#fff}
+.line,header>div,.brand,.toggle{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+header>div{padding-block:17px}.brand{font-weight:650;letter-spacing:-.4px;font-size:19px}
+header .meta{color:#bfdcd2}
+.meta{font:700 11px/1.6 Consolas,monospace;letter-spacing:1.3px;text-transform:uppercase;color:var(--green)}
+h1,h2,h3,p{margin:0}h1,h2,.big{font-family:Georgia,serif;font-weight:400}
+h1{letter-spacing:-1.7px;line-height:1.12;font-size:clamp(32px,4vw,51px);margin:10px 0 12px}
+h2{font-size:26px;line-height:1.2;letter-spacing:-.55px}
+h3{font-size:16px}
+.intro{margin:32px 0 24px}.intro p{font-size:16px;max-width:800px;color:var(--muted)}
+button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #bdcfc7;border-radius:7px;padding:8px 12px;font-weight:600;font-size:14px}
+button:hover{background:#eff6f1}button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #d87822;outline-offset:2px}
+.toggle{background:#e7ece6;padding:4px;border-radius:10px;gap:3px}
+.toggle button{border:none;background:transparent}
+.toggle [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #172e2419;color:var(--green)}
+.layout{display:grid;grid-template-columns:minmax(0,1.63fr) minmax(300px,1fr);gap:20px;align-items:start}
+.card{background:var(--paper);padding:23px;border-radius:15px;border:1px solid var(--line)}
+.muted,small{font-size:13px;color:var(--muted)}.chart .muted{margin:8px 0 12px}
+.item{width:100%;display:grid;align-items:center;grid-template-columns:21px 90px 1fr 76px;text-align:left;gap:10px;padding:8px 7px;border:1px solid transparent;font-size:14px;line-height:1.35}
+.item[aria-pressed=true]{background:#ebf4ed;border-color:#b2d2bd}.item .rank{color:var(--muted);font-size:12px;text-align:right;font-weight:400}.item strong{text-align:right}
+.track{height:13px;border-radius:3px;background:#f2f3ee}.bar{display:block;height:100%;border-radius:3px;background:#6aab94}.item[aria-pressed=true] .bar{background:var(--green)}
+aside{display:grid;gap:16px}
+.detail{background:#17453b;color:#fff;border-color:#17453b}
+.detail .meta,.detail .muted{color:#bbd9cc}.detail select{background:#1f5548;color:#fff;border:1px solid #569780;padding:5px 7px;max-width:100%}
+.big{font-size:42px;letter-spacing:-1.1px;line-height:1.2;margin-top:15px}.detail p{color:#e6f2ec;font-size:14px}
+.fact{padding:9px 0;display:flex;justify-content:space-between;gap:10px;border-top:1px solid #ffffff36;font-size:14px}
+.detail .facts{margin:17px 0 12px}.detail a{color:#ffe1aa;font-size:13px}a{color:var(--green)}
+.audit p{margin:9px 0;font-size:14px}.audit button{width:100%;margin-top:8px}
+#proof{color:#783b12;background:#fff3e2;padding:13px;font-size:13px;margin-top:12px;border-radius:8px}
+#proof p{font-size:13px}.audit h3{margin-top:6px}
+details{margin:22px 0 12px;padding:18px 0;border-block:1px solid var(--line)}summary{cursor:pointer;font-weight:650}
+details p{margin-top:12px;max-width:890px;color:var(--muted);font-size:14px}footer{font-size:13px;margin-bottom:38px;color:var(--muted)}
+@media(max-width:930px){.layout{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}header>div,main{padding-inline:18px}.card{padding:17px}.item{grid-template-columns:19px 85px 1fr 70px}}
+@media(max-width:630px){aside{grid-template-columns:1fr}.item{grid-template-columns:16px 72px 1fr 60px;gap:6px;font-size:13px;padding-inline:2px}.intro{margin-top:22px}.intro p{font-size:15px}.chart{padding:14px}.big{font-size:36px}.brand{font-size:17px}.meta{font-size:10px}header>div{gap:5px}.toggle button{font-size:13px}.line{gap:9px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><svg width="39" height="29" viewBox="0 0 39 29" aria-hidden="true"><circle cx="29" cy="7" r="5" fill="#f1b46b"/><path d="M1 25 13 6 23 21 29 14 38 25Z" fill="#99d4b5"/><path d="m7 16 6-10 6 9-6-3Z" fill="#fff"/></svg>Public Data Lab</div><div class="meta">Colorado &nbsp; / &nbsp; 2020–2024 &nbsp; / &nbsp; 16 counties</div></div></header>
+<main>
+<section class="intro"><div class="meta">Household broadband subscriptions</div>
+<h1>Where is the subscription gap largest?</h1>
+<p id="summary"></p></section>
+<div class="layout">
+<section class="card chart">
+<div class="line"><h2>County comparison</h2><div class="toggle" role="group" aria-label="Ranking measure"><button id="pct">Share</button><button id="est">Households</button></div></div>
+<p class="muted" id="caption"></p>
+<div id="bars"></div>
+<p class="muted">Choose a county for its calculation. Each bar starts at zero and scales to the largest value shown.</p>
+</section>
+<aside>
+<section class="card detail" id="profile">
+<div class="line"><span class="meta">County detail</span><select aria-label="County detail" id="select"></select></div>
+<div id="detail" aria-live="polite"></div>
+</section>
+<section class="card audit">
+<span class="meta">Data quality &nbsp; / &nbsp; SQL</span>
+<h3>What if Denver appears twice?</h3>
+<p id="integrity"></p>
+<button id="replay" aria-controls="proof" aria-expanded="false">Replay a duplicate row</button>
+<div id="proof" hidden></div>
+</section>
+</aside></div>
+<details><summary>Sources, calculations and limitations</summary>
+<p>U.S. Census Bureau, QuickFacts, 2020–2024 five-year estimates. See each county’s source link. This selected sample covers 16 Colorado counties. It is unsuitable for statewide totals. The data are a fixed snapshot, retrieved December 30, 2026.</p>
+<p>Gap share equals 100% minus the published share of households with a broadband Internet subscription. Estimated households without a subscription equal the county household estimate times that gap, rounded to a whole household. These are calculations from rounded survey estimates. Sampling uncertainty and rounding can change the ranking. The sample omits margins of error.</p>
+<p>A subscription measure cannot identify which addresses have service available or which provider serves them. Gross rent describes a different population of renter households and is included for context only. These figures cannot establish whether rent affects adoption.</p>
+<p>Python validates both files, joins them in SQLite and checks that the household total is unchanged. The replay shows a recorded duplicate-input test against the approved database. The inflated total is a calculated example. The test runs locally when the Python project is rebuilt.</p>
+</details>
+<footer>Justin Gallegos &nbsp; / &nbsp; Public Data Lab 1.0 &nbsp; / &nbsp; Derived estimates and interpretations are the author’s own.</footer>
+</main>
+<script>
+const data={
+  "meta": {
+    "counties": {
+      "08001": {
+        "name": "Adams",
+        "url": "https://www.census.gov/quickfacts/fact/table/adamscountycolorado/HSG860223"
+      },
+      "08003": {
+        "name": "Alamosa",
+        "url": "https://www.census.gov/quickfacts/fact/table/alamosacountycolorado/AGE135224"
+      },
+      "08013": {
+        "name": "Boulder",
+        "url": "https://www.census.gov/quickfacts/fact/table/bouldercountycolorado/HSG860224"
+      },
+      "08031": {
+        "name": "Denver",
+        "url": "https://www.census.gov/quickfacts/fact/table/denvercountycolorado/EDU635224"
+      },
+      "08035": {
+        "name": "Douglas",
+        "url": "https://www.census.gov/quickfacts/fact/table/douglascountycolorado/RHI125224"
+      },
+      "08041": {
+        "name": "El Paso",
+        "url": "https://www.census.gov/quickfacts/fact/table/elpasocountycolorado/HSG860224"
+      },
+      "08043": {
+        "name": "Fremont",
+        "url": "https://www.census.gov/quickfacts/fact/table/fremontcountycolorado/AGE135224"
+      },
+      "08045": {
+        "name": "Garfield",
+        "url": "https://www.census.gov/quickfacts/fact/csv/garfieldcountycolorado/HSG495224"
+      },
+      "08059": {
+        "name": "Jefferson",
+        "url": "https://www.census.gov/quickfacts/fact/table/jeffersoncountycolorado/HSG860224"
+      },
+      "08067": {
+        "name": "La Plata",
+        "url": "https://www.census.gov/quickfacts/fact/table/laplatacountycolorado/BZA010218"
+      },
+      "08069": {
+        "name": "Larimer",
+        "url": "https://www.census.gov/quickfacts/fact/table/larimercountycolorado/BZA210222"
+      },
+      "08077": {
+        "name": "Mesa",
+        "url": "https://www.census.gov/quickfacts/fact/table/mesacountycolorado/HSG860224"
+      },
+      "08085": {
+        "name": "Montrose",
+        "url": "https://www.census.gov/quickfacts/fact/table/montrosecountycolorado/HEA775224"
+      },
+      "08087": {
+        "name": "Morgan",
+        "url": "https://www.census.gov/quickfacts/fact/table/morgancountycolorado/PST040218"
+      },
+      "08101": {
+        "name": "Pueblo",
+        "url": "https://www.census.gov/quickfacts/fact/table/pueblocountycolorado/SBO010222"
+      },
+      "08123": {
+        "name": "Weld",
+        "url": "https://www.census.gov/quickfacts/fact/table/weldcountycolorado/HSG010224"
+      }
+    },
+    "format": "Manually extracted QuickFacts values. Housing fields use the ACS API response layout for offline replay.",
+    "period": "2020-2024",
+    "publisher": "U.S. Census Bureau, QuickFacts",
+    "retrieved": "2026-12-30"
+  },
+  "replay": {
+    "approved_households": 1847467,
+    "error": "Duplicate broadband FIPS 08031",
+    "preserved": true,
+    "unchecked_join_households": 2182895
+  },
+  "rows": [
+    {
+      "county": "Adams",
+      "fips": "08001",
+      "gap_est": 13400,
+      "gap_pct": 7.1,
+      "households": 188730,
+      "period": "2020-2024",
+      "rent": 1781,
+      "subscribed_pct": 92.9
+    },
+    {
+      "county": "Alamosa",
+      "fips": "08003",
+      "gap_est": 545,
+      "gap_pct": 8.2,
+      "households": 6648,
+      "period": "2020-2024",
+      "rent": 907,
+      "subscribed_pct": 91.8
+    },
+    {
+      "county": "Boulder",
+      "fips": "08013",
+      "gap_est": 5891,
+      "gap_pct": 4.3,
+      "households": 137008,
+      "period": "2020-2024",
+      "rent": 1966,
+      "subscribed_pct": 95.7
+    },
+    {
+      "county": "Denver",
+      "fips": "08031",
+      "gap_est": 23815,
+      "gap_pct": 7.1,
+      "households": 335428,
+      "period": "2020-2024",
+      "rent": 1831,
+      "subscribed_pct": 92.9
+    },
+    {
+      "county": "Douglas",
+      "fips": "08035",
+      "gap_est": 2939,
+      "gap_pct": 2.1,
+      "households": 139960,
+      "period": "2020-2024",
+      "rent": 2193,
+      "subscribed_pct": 97.9
+    },
+    {
+      "county": "El Paso",
+      "fips": "08041",
+      "gap_est": 15090,
+      "gap_pct": 5.2,
+      "households": 290190,
+      "period": "2020-2024",
+      "rent": 1696,
+      "subscribed_pct": 94.8
+    },
+    {
+      "county": "Fremont",
+      "fips": "08043",
+      "gap_est": 2624,
+      "gap_pct": 14.6,
+      "households": 17976,
+      "period": "2020-2024",
+      "rent": 1070,
+      "subscribed_pct": 85.4
+    },
+    {
+      "county": "Garfield",
+      "fips": "08045",
+      "gap_est": 1334,
+      "gap_pct": 5.7,
+      "households": 23404,
+      "period": "2020-2024",
+      "rent": 1637,
+      "subscribed_pct": 94.3
+    },
+    {
+      "county": "Jefferson",
+      "fips": "08059",
+      "gap_est": 11845,
+      "gap_pct": 4.9,
+      "households": 241735,
+      "period": "2020-2024",
+      "rent": 1861,
+      "subscribed_pct": 95.1
+    },
+    {
+      "county": "La Plata",
+      "fips": "08067",
+      "gap_est": 2438,
+      "gap_pct": 10.0,
+      "households": 24378,
+      "period": "2020-2024",
+      "rent": 1504,
+      "subscribed_pct": 90.0
+    },
+    {
+      "county": "Larimer",
+      "fips": "08069",
+      "gap_est": 10642,
+      "gap_pct": 6.9,
+      "households": 154232,
+      "period": "2020-2024",
+      "rent": 1716,
+      "subscribed_pct": 93.1
+    },
+    {
+      "county": "Mesa",
+      "fips": "08077",
+      "gap_est": 4871,
+      "gap_pct": 7.4,
+      "households": 65830,
+      "period": "2020-2024",
+      "rent": 1182,
+      "subscribed_pct": 92.6
+    },
+    {
+      "county": "Montrose",
+      "fips": "08085",
+      "gap_est": 2241,
+      "gap_pct": 12.4,
+      "households": 18069,
+      "period": "2020-2024",
+      "rent": 1188,
+      "subscribed_pct": 87.6
+    },
+    {
+      "county": "Morgan",
+      "fips": "08087",
+      "gap_est": 819,
+      "gap_pct": 7.4,
+      "households": 11069,
+      "period": "2020-2024",
+      "rent": 1025,
+      "subscribed_pct": 92.6
+    },
+    {
+      "county": "Pueblo",
+      "fips": "08101",
+      "gap_est": 7469,
+      "gap_pct": 10.9,
+      "households": 68523,
+      "period": "2020-2024",
+      "rent": 1111,
+      "subscribed_pct": 89.1
+    },
+    {
+      "county": "Weld",
+      "fips": "08123",
+      "gap_est": 9073,
+      "gap_pct": 7.3,
+      "households": 124287,
+      "period": "2020-2024",
+      "rent": 1539,
+      "subscribed_pct": 92.7
+    }
+  ]
+};
+const $=id=>document.getElementById(id),num=n=>n.toLocaleString('en-US'),pc=n=>n.toFixed(1)+'%';
+const ordered=k=>[...data.rows].sort((a,b)=>b[k]-a[k]||a.county.localeCompare(b.county));
+const topRate=ordered('gap_pct')[0],topCount=ordered('gap_est')[0];
+let field='gap_pct',selected=topRate.fips;
+$('summary').textContent=topRate.county+' has the highest share of households without a broadband subscription ('+pc(topRate.gap_pct)+'). '+topCount.county+' has the largest estimated number ('+num(topCount.gap_est)+'). Compare both measures across the selected counties.';
+for(const row of [...data.rows].sort((a,b)=>a.county.localeCompare(b.county))){
+ const o=document.createElement('option');o.value=row.fips;o.textContent=row.county+' County';$('select').append(o);
+}
+function draw(){
+ const pct=field==='gap_pct',list=ordered(field);
+ $('caption').textContent=pct?'Share of households without a subscription':'Estimated households without a subscription';
+ $('pct').setAttribute('aria-pressed',pct);$('est').setAttribute('aria-pressed',!pct);
+ $('bars').innerHTML='';
+ for(const r of list){
+  const b=document.createElement('button');b.className='item';b.setAttribute('aria-pressed',selected===r.fips);
+  const rank=1+list.filter(x=>x[field]>r[field]).length;
+  b.innerHTML='<span class="rank">'+rank+'</span><span>'+r.county+'</span><span class="track"><span class="bar" style="width:'+100*r[field]/list[0][field]+'%"></span></span><strong>'+(pct?pc(r.gap_pct):num(r.gap_est))+'</strong>';
+  b.onclick=()=>{selected=r.fips;draw();$('bars').querySelector('[aria-pressed=true]').focus({preventScroll:true});if(innerWidth<=930)$('profile').scrollIntoView({block:'nearest'})};
+  $('bars').append(b);
+ }
+ const r=list.find(x=>x.fips===selected);$('select').value=selected;
+ const facts=[['All households',num(r.households)],['Subscribed',pc(r.subscribed_pct)],['Subscription gap',pc(r.gap_pct)],['Median monthly gross rent',r.rent===null?'Unavailable':'$'+num(r.rent)]];
+ $('detail').innerHTML='<div class="big">≈ '+num(r.gap_est)+'</div><p>households without a broadband subscription</p><div class="facts">'+facts.map(([k,v])=>'<div class="fact"><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div><p class="muted">'+num(r.households)+' × '+pc(r.gap_pct)+' ≈ '+num(r.gap_est)+'</p><a target="_blank" rel="noopener noreferrer" href="'+data.meta.counties[selected].url+'">QuickFacts · FIPS '+selected+' ↗</a>';
+}
+$('pct').onclick=()=>{field='gap_pct';selected=topRate.fips;draw()};
+$('est').onclick=()=>{field='gap_est';selected=topCount.fips;draw()};
+$('select').onchange=()=>{selected=$('select').value;draw()};
+const a=data.replay;
+$('integrity').textContent='The approved join keeps all '+data.rows.length+' county codes unique and preserves '+num(a.approved_households)+' households. A second Denver row would count its households twice.';
+$('proof').innerHTML='<strong>Refresh rejected · '+a.error+'</strong><p>An unchecked join would add '+num(a.unchecked_join_households-a.approved_households)+' households, bringing the sample to '+num(a.unchecked_join_households)+'.</p><b>Verified · Approved database unchanged.</b>';
+$('replay').onclick=()=>{const p=$('proof');p.hidden=!p.hidden;$('replay').setAttribute('aria-expanded',!p.hidden);$('replay').textContent=p.hidden?'Replay a duplicate row':'Hide recorded test'};
+draw();
+</script>
+</body></html>

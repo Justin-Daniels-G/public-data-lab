@@ -1,0 +1,172 @@
+"""Rebuild the Colorado sample without network access. Python 3.11+."""
+import argparse
+import csv
+import json
+import os
+from datetime import date, datetime, timezone
+from pathlib import Path
+import re
+import sqlite3
+import tempfile
+from urllib.parse import urlencode
+from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
+META = json.loads((DATA / "sources.json").read_text(encoding="utf-8"))
+PERIOD = "2020-2024"
+SCOPE = META["counties"]
+HEADER = ["NAME", "B11001_001E", "B25064_001E", "state", "county"]
+FILE_FIELDS = ["fips", "period", "subscribed_pct"]
+SCHEMA = (ROOT / "sql/county.sql").read_text(encoding="utf-8")
+
+
+def load():
+    if META["period"] != PERIOD or len(SCOPE) != 16:
+        raise ValueError("Unexpected snapshot period or county manifest")
+    date.fromisoformat(META["retrieved"])
+    with (DATA / "broadband.csv").open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames != FILE_FIELDS:
+            raise ValueError("Unexpected broadband header")
+        rows = list(reader)
+    return json.loads((DATA / "housing.json").read_text(encoding="utf-8")), rows
+
+
+def fetch_housing(key, opener=urlopen):
+    """Optional live comparison. Keep the key out of logs and artifacts."""
+    if not key:
+        raise ValueError("Set CENSUS_API_KEY for the optional live comparison.")
+    query = urlencode({"get": ",".join(HEADER[:3]), "for": "county:*",
+                       "in": "state:08", "key": key}, safe=",:*")
+    try:
+        with opener("https://api.census.gov/data/2024/acs/acs5?" + query, timeout=25) as response:
+            payload = json.load(response)
+    except (OSError, ValueError):
+        raise RuntimeError("Census request failed. Check key, connection and format.") from None
+    if not isinstance(payload, list) or not payload or payload[0] != HEADER:
+        raise ValueError("Unexpected ACS response")
+    return [HEADER] + [r for r in payload[1:] if r[3] + r[4] in SCOPE]
+
+
+def valid_key(key, seen, source):
+    if not re.fullmatch(r"08[0-9]{3}", key) or key not in SCOPE:
+        raise ValueError(f"Invalid {source} county {key}")
+    if key in seen:
+        raise ValueError(f"Duplicate {source} FIPS {key}")
+    seen.add(key)
+
+
+def normalize(housing, broadband):
+    if not housing or housing[0] != HEADER:
+        raise ValueError("Unexpected housing header")
+    homes, rates, seen_h, seen_b = [], [], set(), set()
+    for name, hh, rent, state, county in housing[1:]:
+        key = state + county
+        valid_key(key, seen_h, "housing")
+        label = SCOPE[key]["name"]
+        if name != label + " County, Colorado":
+            raise ValueError(f"Name mismatch for {key}")
+        if not hh or not hh.isdigit() or int(hh) <= 0:
+            raise ValueError(f"Missing or invalid households for {key}")
+        # No imputation. A published zero and an unavailable value are distinct.
+        if rent in (None, "", "S", "N", "X", "-666666666", "-999999999"):
+            rent = None
+        elif not rent.isdigit():
+            raise ValueError(f"Invalid rent for {key}")
+        homes.append((key, label, PERIOD, int(hh), int(rent) if rent is not None else None))
+    for r in broadband:
+        if set(r) != set(FILE_FIELDS):
+            raise ValueError("Unexpected broadband fields")
+        key = r["fips"]
+        valid_key(key, seen_b, "broadband")
+        if r["period"] != PERIOD:
+            raise ValueError(f"Wrong reference period for {key}")
+        pct = r["subscribed_pct"] or ""
+        if not re.fullmatch(r"[0-9]{1,3}(?:[.][0-9])?", pct) or float(pct) > 100:
+            raise ValueError(f"Missing or invalid rate for {key}")
+        rates.append((key, PERIOD, float(pct)))
+    if seen_b != set(SCOPE) or seen_h != set(SCOPE):
+        raise ValueError("Missing counties " + ", ".join(sorted((set(SCOPE)-seen_h) | (set(SCOPE)-seen_b))))
+    return homes, rates
+
+
+def publish(db, housing, broadband):
+    """Build a sibling database and replace only after every check succeeds."""
+    homes, rates = normalize(housing, broadband)
+    db = Path(db)
+    db.parent.mkdir(exist_ok=True, parents=True)
+    with tempfile.NamedTemporaryFile(dir=db.parent, suffix=".sqlite", delete=False) as tmp:
+        staged = Path(tmp.name)
+    try:
+        conn = sqlite3.connect(staged)
+        try:
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA foreign_keys=ON")
+            conn.executescript(SCHEMA)
+            conn.executemany("INSERT INTO housing VALUES(?,?,?,?,?)", homes)
+            conn.executemany("INSERT INTO broadband VALUES(?,?,?)", rates)
+            rows = [dict(r) for r in conn.execute("SELECT * FROM county_gap ORDER BY fips")]
+            if len(rows) != len(homes) or sum(r["households"] for r in rows) != sum(h[3] for h in homes):
+                raise ValueError("Join changed coverage or household total")
+            if conn.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                raise ValueError("SQLite integrity failure")
+            conn.commit()
+        finally:
+            conn.close()
+        os.replace(staged, db)
+        return rows
+    finally:
+        staged.unlink(missing_ok=True)
+
+
+def replay(db, housing, rates, rows):
+    """Prove that a rejected input leaves the approved database byte-identical."""
+    key = "08031"
+    duplicate = next(r for r in rates if r["fips"] == key)
+    before = db.read_bytes()
+    try:
+        publish(db, housing, rates + [duplicate])
+    except ValueError as e:
+        if str(e) != "Duplicate broadband FIPS " + key:
+            raise
+        message = str(e)
+    else:
+        raise AssertionError("Duplicate input was accepted")
+    if db.read_bytes() != before:
+        raise AssertionError("Approved database changed after failed run")
+    total = sum(r["households"] for r in rows)
+    return {"error": message, "preserved": True, "approved_households": total,
+            "unchecked_join_households": total + next(r["households"] for r in rows if r["fips"] == key)}
+
+
+def build():
+    housing, rates = load()
+    db = ROOT / "build/approved.sqlite"
+    rows = publish(db, housing, rates)
+    report = dict(meta=META, rows=rows, replay=replay(db, housing, rates, rows))
+    encoded = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True)
+    out = ROOT / "reports"
+    out.mkdir(exist_ok=True)
+    (out / "audit.json").write_text(encoded + "\n", encoding="utf-8")
+    with (out / "counties.csv").open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    template = (ROOT / "web/template.html").read_text(encoding="utf-8")
+    (ROOT / "index.html").write_text(template.replace("__DATA__", encoded.replace("<", r"\u003c")), encoding="utf-8")
+    print(len(rows), "approved counties.", report["replay"])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compare-api", action="store_true", help="Read-only comparison with 2024 ACS")
+    if parser.parse_args().compare_api:
+        housing, rates = load()
+        current = fetch_housing(os.environ.get("CENSUS_API_KEY"))
+        original = normalize(housing, rates)[0]
+        new = normalize(current, rates)[0]
+        changed = sorted(set(new) - set(original))
+        print(datetime.now(timezone.utc).isoformat(), "2024 ACS differences", changed)
+        raise SystemExit(1 if changed else 0)
+    build()

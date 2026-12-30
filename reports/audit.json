@@ -1,0 +1,242 @@
+{
+  "meta": {
+    "counties": {
+      "08001": {
+        "name": "Adams",
+        "url": "https://www.census.gov/quickfacts/fact/table/adamscountycolorado/HSG860223"
+      },
+      "08003": {
+        "name": "Alamosa",
+        "url": "https://www.census.gov/quickfacts/fact/table/alamosacountycolorado/AGE135224"
+      },
+      "08013": {
+        "name": "Boulder",
+        "url": "https://www.census.gov/quickfacts/fact/table/bouldercountycolorado/HSG860224"
+      },
+      "08031": {
+        "name": "Denver",
+        "url": "https://www.census.gov/quickfacts/fact/table/denvercountycolorado/EDU635224"
+      },
+      "08035": {
+        "name": "Douglas",
+        "url": "https://www.census.gov/quickfacts/fact/table/douglascountycolorado/RHI125224"
+      },
+      "08041": {
+        "name": "El Paso",
+        "url": "https://www.census.gov/quickfacts/fact/table/elpasocountycolorado/HSG860224"
+      },
+      "08043": {
+        "name": "Fremont",
+        "url": "https://www.census.gov/quickfacts/fact/table/fremontcountycolorado/AGE135224"
+      },
+      "08045": {
+        "name": "Garfield",
+        "url": "https://www.census.gov/quickfacts/fact/csv/garfieldcountycolorado/HSG495224"
+      },
+      "08059": {
+        "name": "Jefferson",
+        "url": "https://www.census.gov/quickfacts/fact/table/jeffersoncountycolorado/HSG860224"
+      },
+      "08067": {
+        "name": "La Plata",
+        "url": "https://www.census.gov/quickfacts/fact/table/laplatacountycolorado/BZA010218"
+      },
+      "08069": {
+        "name": "Larimer",
+        "url": "https://www.census.gov/quickfacts/fact/table/larimercountycolorado/BZA210222"
+      },
+      "08077": {
+        "name": "Mesa",
+        "url": "https://www.census.gov/quickfacts/fact/table/mesacountycolorado/HSG860224"
+      },
+      "08085": {
+        "name": "Montrose",
+        "url": "https://www.census.gov/quickfacts/fact/table/montrosecountycolorado/HEA775224"
+      },
+      "08087": {
+        "name": "Morgan",
+        "url": "https://www.census.gov/quickfacts/fact/table/morgancountycolorado/PST040218"
+      },
+      "08101": {
+        "name": "Pueblo",
+        "url": "https://www.census.gov/quickfacts/fact/table/pueblocountycolorado/SBO010222"
+      },
+      "08123": {
+        "name": "Weld",
+        "url": "https://www.census.gov/quickfacts/fact/table/weldcountycolorado/HSG010224"
+      }
+    },
+    "format": "Manually extracted QuickFacts values. Housing fields use the ACS API response layout for offline replay.",
+    "period": "2020-2024",
+    "publisher": "U.S. Census Bureau, QuickFacts",
+    "retrieved": "2026-12-30"
+  },
+  "replay": {
+    "approved_households": 1847467,
+    "error": "Duplicate broadband FIPS 08031",
+    "preserved": true,
+    "unchecked_join_households": 2182895
+  },
+  "rows": [
+    {
+      "county": "Adams",
+      "fips": "08001",
+      "gap_est": 13400,
+      "gap_pct": 7.1,
+      "households": 188730,
+      "period": "2020-2024",
+      "rent": 1781,
+      "subscribed_pct": 92.9
+    },
+    {
+      "county": "Alamosa",
+      "fips": "08003",
+      "gap_est": 545,
+      "gap_pct": 8.2,
+      "households": 6648,
+      "period": "2020-2024",
+      "rent": 907,
+      "subscribed_pct": 91.8
+    },
+    {
+      "county": "Boulder",
+      "fips": "08013",
+      "gap_est": 5891,
+      "gap_pct": 4.3,
+      "households": 137008,
+      "period": "2020-2024",
+      "rent": 1966,
+      "subscribed_pct": 95.7
+    },
+    {
+      "county": "Denver",
+      "fips": "08031",
+      "gap_est": 23815,
+      "gap_pct": 7.1,
+      "households": 335428,
+      "period": "2020-2024",
+      "rent": 1831,
+      "subscribed_pct": 92.9
+    },
+    {
+      "county": "Douglas",
+      "fips": "08035",
+      "gap_est": 2939,
+      "gap_pct": 2.1,
+      "households": 139960,
+      "period": "2020-2024",
+      "rent": 2193,
+      "subscribed_pct": 97.9
+    },
+    {
+      "county": "El Paso",
+      "fips": "08041",
+      "gap_est": 15090,
+      "gap_pct": 5.2,
+      "households": 290190,
+      "period": "2020-2024",
+      "rent": 1696,
+      "subscribed_pct": 94.8
+    },
+    {
+      "county": "Fremont",
+      "fips": "08043",
+      "gap_est": 2624,
+      "gap_pct": 14.6,
+      "households": 17976,
+      "period": "2020-2024",
+      "rent": 1070,
+      "subscribed_pct": 85.4
+    },
+    {
+      "county": "Garfield",
+      "fips": "08045",
+      "gap_est": 1334,
+      "gap_pct": 5.7,
+      "households": 23404,
+      "period": "2020-2024",
+      "rent": 1637,
+      "subscribed_pct": 94.3
+    },
+    {
+      "county": "Jefferson",
+      "fips": "08059",
+      "gap_est": 11845,
+      "gap_pct": 4.9,
+      "households": 241735,
+      "period": "2020-2024",
+      "rent": 1861,
+      "subscribed_pct": 95.1
+    },
+    {
+      "county": "La Plata",
+      "fips": "08067",
+      "gap_est": 2438,
+      "gap_pct": 10.0,
+      "households": 24378,
+      "period": "2020-2024",
+      "rent": 1504,
+      "subscribed_pct": 90.0
+    },
+    {
+      "county": "Larimer",
+      "fips": "08069",
+      "gap_est": 10642,
+      "gap_pct": 6.9,
+      "households": 154232,
+      "period": "2020-2024",
+      "rent": 1716,
+      "subscribed_pct": 93.1
+    },
+    {
+      "county": "Mesa",
+      "fips": "08077",
+      "gap_est": 4871,
+      "gap_pct": 7.4,
+      "households": 65830,
+      "period": "2020-2024",
+      "rent": 1182,
+      "subscribed_pct": 92.6
+    },
+    {
+      "county": "Montrose",
+      "fips": "08085",
+      "gap_est": 2241,
+      "gap_pct": 12.4,
+      "households": 18069,
+      "period": "2020-2024",
+      "rent": 1188,
+      "subscribed_pct": 87.6
+    },
+    {
+      "county": "Morgan",
+      "fips": "08087",
+      "gap_est": 819,
+      "gap_pct": 7.4,
+      "households": 11069,
+      "period": "2020-2024",
+      "rent": 1025,
+      "subscribed_pct": 92.6
+    },
+    {
+      "county": "Pueblo",
+      "fips": "08101",
+      "gap_est": 7469,
+      "gap_pct": 10.9,
+      "households": 68523,
+      "period": "2020-2024",
+      "rent": 1111,
+      "subscribed_pct": 89.1
+    },
+    {
+      "county": "Weld",
+      "fips": "08123",
+      "gap_est": 9073,
+      "gap_pct": 7.3,
+      "households": 124287,
+      "period": "2020-2024",
+      "rent": 1539,
+      "subscribed_pct": 92.7
+    }
+  ]
+}

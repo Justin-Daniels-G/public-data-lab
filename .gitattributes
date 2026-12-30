@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.csv text eol=lf
+/index.html linguist-generated=true
+/results.svg linguist-generated=true

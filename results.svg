@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="310" viewBox="0 0 960 310" role="img">
+<title>Households without a broadband subscription</title>
+<rect width="960" height="310" rx="14" fill="#112d37"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#f2faf8">
+<text x="28" y="40" font-size="26" font-weight="700" text-anchor="start" fill="#f2faf8">Households without a broadband subscription</text>
+<text x="28" y="70" font-size="18" font-weight="400" text-anchor="start" fill="#bed2d9">16 selected Colorado counties  /  U.S. Census Bureau QuickFacts  /  2020–2024</text>
+<path d="M28 91H932 M480 110V285" stroke="#44616a"/>
+<text x="28" y="130" font-size="20" font-weight="700" text-anchor="start" fill="#f2faf8">Largest share of households</text>
+<text x="28" y="170" font-size="18" font-weight="400" text-anchor="start" fill="#f2faf8">Fremont</text>
+<rect x="156" y="156" width="183.00" height="15" rx="3" fill="#7ce5bf"/>
+<text x="450" y="170" font-size="20" font-weight="700" text-anchor="end" fill="#7ce5bf">14.6%</text>
+<text x="28" y="214" font-size="18" font-weight="400" text-anchor="start" fill="#f2faf8">Montrose</text>
+<rect x="156" y="200" width="155.42" height="15" rx="3" fill="#8ec1ff"/>
+<text x="450" y="214" font-size="20" font-weight="700" text-anchor="end" fill="#8ec1ff">12.4%</text>
+<text x="28" y="258" font-size="18" font-weight="400" text-anchor="start" fill="#f2faf8">Pueblo</text>
+<rect x="156" y="244" width="136.62" height="15" rx="3" fill="#8ec1ff"/>
+<text x="450" y="258" font-size="20" font-weight="700" text-anchor="end" fill="#8ec1ff">10.9%</text>
+<text x="505" y="130" font-size="20" font-weight="700" text-anchor="start" fill="#f2faf8">Largest estimated count</text>
+<text x="505" y="170" font-size="18" font-weight="400" text-anchor="start" fill="#f2faf8">Denver</text>
+<rect x="633" y="156" width="183.00" height="15" rx="3" fill="#7ce5bf"/>
+<text x="927" y="170" font-size="20" font-weight="700" text-anchor="end" fill="#7ce5bf">23,815</text>
+<text x="505" y="214" font-size="18" font-weight="400" text-anchor="start" fill="#f2faf8">El Paso</text>
+<rect x="633" y="200" width="115.96" height="15" rx="3" fill="#8ec1ff"/>
+<text x="927" y="214" font-size="20" font-weight="700" text-anchor="end" fill="#8ec1ff">15,090</text>
+<text x="505" y="258" font-size="18" font-weight="400" text-anchor="start" fill="#f2faf8">Adams</text>
+<rect x="633" y="244" width="102.97" height="15" rx="3" fill="#8ec1ff"/>
+<text x="927" y="258" font-size="20" font-weight="700" text-anchor="end" fill="#8ec1ff">13,400</text>
+</g></svg>
