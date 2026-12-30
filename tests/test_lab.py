@@ -32,8 +32,14 @@ class TestPipeline(unittest.TestCase):
         ranks = conn.execute((lab.ROOT / "sql/example.sql").read_text()).fetchall()
         self.assertEqual(ranks[0][0], "Denver")
         self.assertEqual(min(ranks, key=lambda r: r[4])[0], "Fremont")
-        self.assertEqual([r[4] for r in ranks if r[0] in ("Denver", "Adams")][0],
-                         next(r[4] for r in ranks if r[0] == "Adams"))
+        by_county = {row[0]: row for row in ranks}
+        for first, second in (("Denver", "Adams"), ("Mesa", "Morgan")):
+            with self.subTest(counties=(first, second)):
+                a, b = by_county[first], by_county[second]
+                self.assertEqual(a[2], b[2])  # Same share without broadband.
+                self.assertEqual(a[4], b[4])  # Tied share rank.
+                self.assertGreater(a[3], b[3])
+                self.assertLess(a[5], b[5])  # Larger count ranks first.
 
     def test_blocked_refresh(self):
         before = self.db.read_bytes()
