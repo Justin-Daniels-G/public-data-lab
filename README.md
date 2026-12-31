@@ -66,6 +66,14 @@ The published percentages are rounded. Ranking nearby estimates can be unstable,
 
 For a read-only check, supply a [Census API key](https://www.census.gov/data/developers/guidance/api-user-guide.API_Key.html) through the CENSUS_API_KEY environment variable and run `py lab.py --compare-api`. No key belongs in the repository. The client requests [2024 ACS five-year data](https://api.census.gov/data/2024/acs/acs5.html) for Colorado counties, selecting household totals (B11001_001E) and median gross rent (B25064_001E). It compares those fields for the selected counties, reports differences and exits with a nonzero status on mismatch. It never rewrites the public snapshot.
 
+The comparison validates the response before reporting differences. A changed field includes the county, its FIPS code, the measure and both values. Row order does not matter. Recognized missing rent codes become JSON null, which stays distinct from zero.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | All selected household and rent values match. |
+| 1 | Both inputs validated and at least one value differs. Review the field-level differences. |
+| 2 | The comparison could not run or validate. Check credentials, response format and county coverage. |
+
 The connector has been tested with simulated responses only. Live API parity has not been established. The broadband input remains a pinned file. For a new release, recheck all measures and periods together, retain the old version, and review changed results before updating the benchmark.
 
 ## Next experiment

@@ -129,6 +129,41 @@ class TestPipeline(unittest.TestCase):
             return io.BytesIO(json.dumps(payload).encode())
         self.assertEqual(lab.fetch_housing("mock", mock), self.h)
 
+    def test_api_rejects_bad_rows_without_echoing_payload(self):
+        for row in (None, {"message": "private-example"}, ["private-example"],
+                    ["private-example", "1", "0", "08", None],
+                    ["private-example", "1", "0", "0", "8001"],
+                    ["private-example", 1, "0", "08", "001"],
+                    ["private-example", "1", {}, "08", "001"]):
+            with self.subTest(row=row):
+                def mock(url, timeout):
+                    return io.BytesIO(json.dumps([lab.HEADER, row]).encode())
+                with self.assertRaisesRegex(ValueError, "row 2") as caught:
+                    lab.fetch_housing("mock", mock)
+                self.assertNotIn("private-example", str(caught.exception))
+
+    def test_comparison_ignores_reordering_and_normalizes_missing_rent(self):
+        self.h[1][2] = "-666666666"
+        current = [self.h[0]] + [row.copy() for row in reversed(self.h[1:])]
+        current[-1][2] = None
+        self.assertEqual(lab.compare_housing(self.h, current, self.b), [])
+
+    def test_comparison_shows_changed_fields_and_preserves_snapshot(self):
+        before = self.db.read_bytes()
+        current = [row.copy() for row in self.h]
+        current[1][1:3] = ["188731", None]
+        self.assertEqual(lab.compare_housing(self.h, current, self.b), [
+            {"fips": "08001", "county": "Adams", "field": "households",
+             "snapshot": 188730, "api": 188731},
+            {"fips": "08001", "county": "Adams", "field": "rent",
+             "snapshot": 1781, "api": None},
+        ])
+        self.assertEqual(self.db.read_bytes(), before)
+
+    def test_incomplete_comparison_is_invalid(self):
+        with self.assertRaisesRegex(ValueError, "Missing counties"):
+            lab.compare_housing(self.h, self.h[:-1], self.b)
+
     def test_api_error_hides_secret(self):
         def unavailable(url, timeout):
             raise OSError(url)

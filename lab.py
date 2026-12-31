@@ -47,7 +47,38 @@ def fetch_housing(key, opener=urlopen):
         raise RuntimeError("Census request failed. Check key, connection and format.") from None
     if not isinstance(payload, list) or not payload or payload[0] != HEADER:
         raise ValueError("Unexpected ACS response")
-    return [HEADER] + [r for r in payload[1:] if r[3] + r[4] in SCOPE]
+    selected = [HEADER]
+    for number, row in enumerate(payload[1:], start=2):
+        if not isinstance(row, list) or len(row) != len(HEADER):
+            raise ValueError(f"Unexpected ACS column count at row {number}")
+        name, households, rent, state, county = row
+        if (state != "08" or not isinstance(county, str)
+                or not re.fullmatch(r"[0-9]{3}", county)):
+            raise ValueError(f"Invalid ACS geography at row {number}")
+        if state + county not in SCOPE:
+            continue
+        if (not isinstance(name, str) or not isinstance(households, str)
+                or not isinstance(rent, (str, type(None)))):
+            raise ValueError(f"Invalid ACS field type at row {number}")
+        selected.append(row)
+    return selected
+
+
+def compare_housing(snapshot, current, rates):
+    """Compare validated values for the same counties, independent of row order."""
+    def by_county(table):
+        homes, _ = normalize(table, rates)
+        return {code: {"households": hh, "rent": rent}
+                for code, _, _, hh, rent in homes}
+
+    old, new = by_county(snapshot), by_county(current)
+    return [
+        {"fips": code, "county": SCOPE[code]["name"], "field": field,
+         "snapshot": old[code][field], "api": new[code][field]}
+        for code in sorted(old)
+        for field in ("households", "rent")
+        if old[code][field] != new[code][field]
+    ]
 
 
 def valid_key(key, seen, source):
@@ -206,10 +237,12 @@ if __name__ == "__main__":
     if parser.parse_args().compare_api:
         print("This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.")
         housing, rates = load()
-        current = fetch_housing(os.environ.get("CENSUS_API_KEY"))
-        original = normalize(housing, rates)[0]
-        new = normalize(current, rates)[0]
-        changed = sorted(set(new) - set(original))
-        print(datetime.now(timezone.utc).isoformat(), "2024 ACS differences", changed)
+        try:
+            current = fetch_housing(os.environ.get("CENSUS_API_KEY"))
+            changed = compare_housing(housing, current, rates)
+        except (ValueError, RuntimeError) as error:
+            parser.exit(2, f"Comparison unavailable: {error}\n")
+        print(json.dumps({"checked_at": datetime.now(timezone.utc).isoformat(),
+                          "counties": len(SCOPE), "differences": changed}, indent=2))
         raise SystemExit(1 if changed else 0)
     build()
