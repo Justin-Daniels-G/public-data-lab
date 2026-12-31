@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 import os
+from contextlib import closing
 from datetime import date, datetime, timezone
 from pathlib import Path
 import re
@@ -91,6 +92,47 @@ def normalize(housing, broadband):
     return homes, rates
 
 
+def reconcile(rows, homes, rates):
+    """Check the SQL result against independent calculations on the input records."""
+    if len(rows) != len(homes) or sum(r["households"] for r in rows) != sum(h[3] for h in homes):
+        raise ValueError("Join changed coverage or household total")
+    by_key = {(r["fips"], r["period"]): r for r in rows}
+    if len(by_key) != len(rows):
+        raise ValueError("Join produced duplicate county keys")
+    subscriptions = {(code, period): rate for code, period, rate in rates}
+    for code, label, period, hh, rent in homes:
+        key = code, period
+        if key not in by_key:
+            raise ValueError(f"Missing joined county {code}")
+        pct = subscriptions[key]
+        # The source supplies tenths of a percent. Round half up in integer units.
+        gap = 1000 - round(10 * pct)
+        expected = dict(county=label, households=hh, rent=rent, subscribed_pct=pct,
+                        gap_pct=gap / 10, gap_est=(hh * gap + 500) // 1000)
+        for field, value in expected.items():
+            if by_key[key][field] != value:
+                raise ValueError(f"County mismatch for {code} in {field}")
+
+
+def replay_swap(db, housing, rates, rows):
+    """Show what a county swap does to the estimate without altering any table."""
+    homes, subscriptions = normalize(housing, rates)
+    sql = (ROOT / "sql/swapped_rates.sql").read_text(encoding="utf-8")
+    with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        conn.row_factory = sqlite3.Row
+        candidate = [dict(row) for row in conn.execute(sql)]
+    try:
+        reconcile(candidate, homes, subscriptions)
+    except ValueError as error:
+        if str(error) != "County mismatch for 08031 in subscribed_pct":
+            raise
+        return {"error": str(error), "county_count": len(candidate),
+                "households": sum(r["households"] for r in candidate),
+                "approved_gap": sum(r["gap_est"] for r in rows),
+                "swapped_gap": sum(r["gap_est"] for r in candidate)}
+    raise AssertionError("Swapped county rates passed reconciliation")
+
+
 def publish(db, housing, broadband):
     """Build a sibling database and replace only after every check succeeds."""
     homes, rates = normalize(housing, broadband)
@@ -107,8 +149,7 @@ def publish(db, housing, broadband):
             conn.executemany("INSERT INTO housing VALUES(?,?,?,?,?)", homes)
             conn.executemany("INSERT INTO broadband VALUES(?,?,?)", rates)
             rows = [dict(r) for r in conn.execute("SELECT * FROM county_gap ORDER BY fips")]
-            if len(rows) != len(homes) or sum(r["households"] for r in rows) != sum(h[3] for h in homes):
-                raise ValueError("Join changed coverage or household total")
+            reconcile(rows, homes, rates)
             if conn.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                 raise ValueError("SQLite integrity failure")
             conn.commit()
@@ -144,7 +185,8 @@ def build():
     housing, rates = load()
     db = ROOT / "build/approved.sqlite"
     rows = publish(db, housing, rates)
-    report = dict(meta=META, rows=rows, replay=replay(db, housing, rates, rows))
+    report = dict(meta=META, rows=rows, replay=replay(db, housing, rates, rows),
+                  swap=replay_swap(db, housing, rates, rows))
     encoded = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True)
     out = ROOT / "reports"
     out.mkdir(exist_ok=True)

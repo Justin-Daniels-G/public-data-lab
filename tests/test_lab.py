@@ -56,6 +56,34 @@ class TestPipeline(unittest.TestCase):
         self.assertEqual(self.db.read_bytes(), before)
         self.assertEqual(list(self.db.parent.iterdir()), [self.db])
 
+    def test_swapped_rates_preserve_totals_but_fail_reconciliation(self):
+        before = self.db.read_bytes()
+        swap = lab.replay_swap(self.db, self.h, self.b, self.rows)
+        self.assertEqual((swap["county_count"], swap["households"]), (16, 1847467))
+        self.assertEqual((swap["approved_gap"], swap["swapped_gap"]), (115036, 138845))
+        self.assertEqual(self.db.read_bytes(), before)
+        broken = lab.SCHEMA.split("CREATE VIEW")[0] + "CREATE VIEW county_gap AS " + (
+            lab.ROOT / "sql/swapped_rates.sql").read_text()
+        with patch.object(lab, "SCHEMA", broken):
+            with self.assertRaisesRegex(ValueError, "08031 in subscribed_pct"):
+                lab.publish(self.db, self.h, self.b)
+        self.assertEqual(self.db.read_bytes(), before)
+        self.assertEqual(list(self.db.parent.iterdir()), [self.db])
+
+    def test_reconciliation_detects_errors_that_cancel_out(self):
+        homes, rates = lab.normalize(self.h, self.b)
+        rows = [dict(r) for r in reversed(self.rows)]
+        lab.reconcile(rows, homes, rates)
+        rows[0]["gap_est"] += 1
+        rows[1]["gap_est"] -= 1
+        with self.assertRaisesRegex(ValueError, "gap_est"):
+            lab.reconcile(rows, homes, rates)
+
+    def test_exact_half_household_rounds_up(self):
+        self.h[1][1] = "5"
+        self.b[0]["subscribed_pct"] = "90.0"
+        self.assertEqual(lab.publish(self.db, self.h, self.b)[0]["gap_est"], 1)
+
     def test_duplicate_housing(self):
         with self.assertRaisesRegex(ValueError, "Duplicate housing"):
             lab.normalize(self.h + [self.h[1]], self.b)
@@ -111,4 +139,5 @@ class TestPipeline(unittest.TestCase):
     def test_published_evidence(self):
         audit = json.loads((lab.ROOT / "reports/audit.json").read_text(encoding="utf-8"))
         self.assertEqual(audit["rows"], self.rows)
+        self.assertEqual(audit["swap"], lab.replay_swap(self.db, self.h, self.b, self.rows))
         self.assertEqual(audit["replay"], lab.replay(self.db, self.h, self.b, self.rows))

@@ -13,6 +13,7 @@ const els=new Map();
 for(const match of html.matchAll(/ id="([^"]+)"/g))els.set(match[1],new Element());
 const document={getElementById:id=>els.get(id),createElement:()=>new Element()},innerWidth=480;
 els.get('proof').hidden=true;
+els.get('mismatch').hidden=true;
 eval(script+`
 assert($('detail').innerHTML.includes('2,624'));
 assert($('summary').textContent.includes('Fremont'));
@@ -28,6 +29,12 @@ for(const mode of ['est','pct']){
   assert($('detail').innerHTML.includes(data.rows[j].fips));
  }
 }
+$('swap').onclick();
+assert(!$('mismatch').hidden);
+assert($('swap').options['aria-expanded']==='true');
+for(const total of ['115,036','138,845','23,809'])assert($('mismatch').innerHTML.includes(total));
+$('swap').onclick();assert($('mismatch').hidden);
+assert($('swap').options['aria-expanded']==='false');
 $('replay').onclick();assert(!$('proof').hidden);assert($('proof').innerHTML.includes('2,182,895'));
 $('replay').onclick();assert($('proof').hidden);console.log('Passed 2 rankings, 32 county selections, dropdown and replay');
 `)

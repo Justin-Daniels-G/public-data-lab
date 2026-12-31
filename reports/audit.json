@@ -238,5 +238,12 @@
       "rent": 1539,
       "subscribed_pct": 92.7
     }
-  ]
+  ],
+  "swap": {
+    "approved_gap": 115036,
+    "county_count": 16,
+    "error": "County mismatch for 08031 in subscribed_pct",
+    "households": 1847467,
+    "swapped_gap": 138845
+  }
 }

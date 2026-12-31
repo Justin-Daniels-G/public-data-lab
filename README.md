@@ -2,11 +2,11 @@
 
 **[Open live demo](https://justin-daniels-g.github.io/Justin-Daniels-G/broadband.html)** · [Download interactive HTML](https://github.com/Justin-Daniels-G/public-data-lab/raw/refs/heads/main/index.html) · [Download source and tests](https://github.com/Justin-Daniels-G/public-data-lab/archive/refs/heads/main.zip)
 
-**How does the choice of denominator change a county ranking?** This analysis uses public Census Bureau estimates for 16 Colorado counties. The [SQL query](sql/example.sql) ranks the share and estimated number of households without a broadband subscription, preserving ties.
+**Which county leads by percentage, and which leads by count?** This analysis uses public Census Bureau estimates for 16 Colorado counties. The [SQL query](sql/example.sql) ranks the share and estimated number of households without a broadband subscription, preserving ties.
 
 ![Fremont leads on share at 14.6%. Denver leads on estimated count at 23,815 households.](results.svg)
 
-Open the live demo or the downloaded HTML file. Switch between **Share** and **Households**, inspect any of the 16 counties and select **Replay a duplicate row**. The dashboard contains a fixed snapshot, so it works without a server, Python or an API key.
+Open the live demo or the downloaded HTML file. Switch between **Share** and **Households**, inspect any of the 16 counties and try the two data quality checks. The dashboard contains a fixed snapshot, so it works without a server, Python or an API key.
 
 | Selected county | Households | Broadband subscription | Gap share | Estimated households without a subscription |
 |---|---:|---:|---:|---:|
@@ -14,6 +14,19 @@ Open the live demo or the downloaded HTML file. Switch between **Share** and **H
 | [Denver](https://www.census.gov/quickfacts/fact/table/denvercountycolorado/EDU635224) | 335,428 | 92.9% | 7.1% | 23,815 |
 
 Fremont has the largest share in the sample. Denver has the largest estimated count because its household population is much larger. Subscription estimates alone cannot explain the gap or establish where service is available.
+
+## What the join checks catch
+
+The [Python loader](lab.py) checks each county against both input files before replacing the SQLite database. Try **Swap two counties’ rates** in the demo to see why the county key matters.
+
+| Test | Rows | Total households | Estimated households without a subscription | Outcome |
+|---|---:|---:|---:|---|
+| Correct join | 16 | 1,847,467 | 115,036 | Accepted |
+| Deliberately swapped rates | 16 | 1,847,467 | 138,845 | Rejected |
+
+The [faulty query](sql/swapped_rates.sql) gives Denver the rate for Fremont and vice versa. Both counties still appear once. Denver’s larger population makes the mistake asymmetric, inflating the sample estimate by **23,809 households**. The dashboard replays a read-only test. The source records stay intact.
+
+Python matches each output row to the normalized inputs by county code and period. It recomputes the count using integer arithmetic and compares each field with the SQL result. A [regression test](tests/test_lab.py) also runs the bad join during a refresh and verifies that the previous database survives unchanged. These checks catch a bad join. They cannot detect an incorrect value already labeled with the right county in the source.
 
 ## Reproduce locally
 
@@ -61,4 +74,4 @@ Add ACS margins of error and compare the published rounded percentages with a di
 
 Run `python scripts/figure.py` after rebuilding the report to refresh the chart above.
 
-Justin Gallegos · Public Data Lab 1.0
+Justin Gallegos · Public Data Lab

@@ -37,8 +37,8 @@ aside{display:grid;gap:16px}
 .fact{padding:9px 0;display:flex;justify-content:space-between;gap:10px;border-top:1px solid #ffffff36;font-size:14px}
 .detail .facts{margin:17px 0 12px}.detail a{color:#ffe1aa;font-size:13px}a{color:var(--green)}
 .audit p{margin:9px 0;font-size:14px}.audit button{width:100%;margin-top:8px}
-#proof{color:#783b12;background:#fff3e2;padding:13px;font-size:13px;margin-top:12px;border-radius:8px}
-#proof p{font-size:13px}.audit h3{margin-top:6px}
+#proof,#mismatch{color:#783b12;background:#fff3e2;padding:13px;font-size:13px;margin-top:12px;border-radius:8px}
+#proof p,#mismatch p{font-size:13px}.audit h3{margin-top:6px}
 details{margin:22px 0 12px;padding:18px 0;border-block:1px solid var(--line)}summary{cursor:pointer;font-weight:650}
 details p{margin-top:12px;max-width:890px;color:var(--muted);font-size:14px}footer{font-size:13px;margin-bottom:38px;color:var(--muted)}
 @media(max-width:930px){.layout{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}header>div,main{padding-inline:18px}.card{padding:17px}.item{grid-template-columns:19px 85px 1fr 70px}}
@@ -65,8 +65,10 @@ details p{margin-top:12px;max-width:890px;color:var(--muted);font-size:14px}foot
 </section>
 <section class="card audit">
 <span class="meta">Data quality &nbsp; / &nbsp; SQL</span>
-<h3>What if Denver appears twice?</h3>
+<h3>Can a bad join pass a totals check?</h3>
 <p id="integrity"></p>
+<button id="swap" aria-controls="mismatch" aria-expanded="false">Swap two counties’ rates</button>
+<div id="mismatch" hidden></div>
 <button id="replay" aria-controls="proof" aria-expanded="false">Replay a duplicate row</button>
 <div id="proof" hidden></div>
 </section>
@@ -75,9 +77,9 @@ details p{margin-top:12px;max-width:890px;color:var(--muted);font-size:14px}foot
 <p>U.S. Census Bureau, QuickFacts, 2020–2024 five-year estimates. See each county’s source link. This selected sample covers 16 Colorado counties. It is unsuitable for statewide totals. The data are a fixed snapshot, retrieved December 30, 2026.</p>
 <p>Gap share equals 100% minus the published share of households with a broadband Internet subscription. Estimated households without a subscription equal the county household estimate times that gap, rounded to a whole household. These are calculations from rounded survey estimates. Sampling uncertainty and rounding can change the ranking. The sample omits margins of error.</p>
 <p>A subscription measure cannot identify which addresses have service available or which provider serves them. Gross rent describes a different population of renter households and is included for context only. These figures cannot establish whether rent affects adoption.</p>
-<p>Python validates both files, joins them in SQLite and checks that the household total is unchanged. The replay shows a recorded duplicate-input test against the approved database. The inflated total is a calculated example. The test runs locally when the Python project is rebuilt.</p>
+<p>Python validates both files, joins them in SQLite and checks that the household total is unchanged. These simulations use saved test results. Python independently recalculates each county estimate from the inputs. A read-only SQL query swaps two rates to test the check. The duplicate test blocks a repeated input and calculates its potential impact. The test runs locally when the Python project is rebuilt.</p>
 </details>
-<footer>Justin Gallegos &nbsp; / &nbsp; Public Data Lab 1.0 &nbsp; / &nbsp; Derived estimates and interpretations are the author’s own.</footer>
+<footer>Justin Gallegos &nbsp; / &nbsp; Public Data Lab &nbsp; / &nbsp; Derived estimates and interpretations are the author’s own.</footer>
 </main>
 <script>
 const data=__DATA__;
@@ -109,7 +111,15 @@ $('pct').onclick=()=>{field='gap_pct';selected=topRate.fips;draw()};
 $('est').onclick=()=>{field='gap_est';selected=topCount.fips;draw()};
 $('select').onchange=()=>{selected=$('select').value;draw()};
 const a=data.replay;
-$('integrity').textContent='The approved join keeps all '+data.rows.length+' county codes unique and preserves '+num(a.approved_households)+' households. A second Denver row would count its households twice.';
+$('integrity').textContent='The verified report has '+data.rows.length+' unique county codes and '+num(a.approved_households)+' households. Try two deliberately faulty joins. Only one changes that total.';
+const swap=data.swap;
+$('mismatch').innerHTML='<strong>Simulated error · Denver and Fremont</strong><p>Exchanging their rates leaves all '+swap.county_count+' counties and '+num(swap.households)+' households in place.</p><p>The estimated number without a subscription jumps from '+num(swap.approved_gap)+' to '+num(swap.swapped_gap)+' across the sample. That adds '+num(swap.swapped_gap-swap.approved_gap)+' households in error.</p><b>Rejected · Denver’s rate differs from its source.</b>';
+$('swap').onclick=()=>{
+ const panel=$('mismatch');
+ panel.hidden=!panel.hidden;
+ $('swap').setAttribute('aria-expanded',!panel.hidden);
+ $('swap').textContent=panel.hidden?'Swap two counties’ rates':'Hide rate swap';
+};
 $('proof').innerHTML='<strong>Refresh rejected · '+a.error+'</strong><p>An unchecked join would add '+num(a.unchecked_join_households-a.approved_households)+' households, bringing the sample to '+num(a.unchecked_join_households)+'.</p><b>Verified · Approved database unchanged.</b>';
 $('replay').onclick=()=>{const p=$('proof');p.hidden=!p.hidden;$('replay').setAttribute('aria-expanded',!p.hidden);$('replay').textContent=p.hidden?'Replay a duplicate row':'Hide recorded test'};
 draw();
