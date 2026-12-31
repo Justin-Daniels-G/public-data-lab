@@ -162,6 +162,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compare-api", action="store_true", help="Read-only comparison with 2024 ACS")
     if parser.parse_args().compare_api:
+        print("This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.")
         housing, rates = load()
         current = fetch_housing(os.environ.get("CENSUS_API_KEY"))
         original = normalize(housing, rates)[0]

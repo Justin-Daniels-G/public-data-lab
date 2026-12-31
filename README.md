@@ -2,7 +2,7 @@
 
 **[Open live demo](https://justin-daniels-g.github.io/Justin-Daniels-G/broadband.html)** · [Download interactive HTML](https://github.com/Justin-Daniels-G/public-data-lab/raw/refs/heads/main/index.html) · [Download source and tests](https://github.com/Justin-Daniels-G/public-data-lab/archive/refs/heads/main.zip)
 
-**Where should broadband outreach start?** Among 16 Colorado counties, Fremont had the highest share of households without a subscription. Denver had the largest estimated count. The [SQL query](sql/example.sql) ranks both measures and preserves ties.
+**How does the choice of denominator change a county ranking?** This analysis uses public Census Bureau estimates for 16 Colorado counties. The [SQL query](sql/example.sql) ranks the share and estimated number of households without a broadband subscription, preserving ties.
 
 ![Fremont leads on share at 14.6%. Denver leads on estimated count at 23,815 households.](results.svg)
 
@@ -13,7 +13,7 @@ Open the live demo or the downloaded HTML file. Switch between **Share** and **H
 | [Fremont](https://www.census.gov/quickfacts/fact/table/fremontcountycolorado/AGE135224) | 17,976 | 85.4% | 14.6% | 2,624 |
 | [Denver](https://www.census.gov/quickfacts/fact/table/denvercountycolorado/EDU635224) | 335,428 | 92.9% | 7.1% | 23,815 |
 
-Fremont has the largest estimated share in this sample. Denver has the largest estimated number. Exploring participation barriers might start with Fremont. Estimating the scale of a broad outreach effort might start with Denver. These data alone cannot identify eligible customers, distinguish price from access barriers or measure infrastructure coverage.
+Fremont has the largest share in the sample. Denver has the largest estimated count because its household population is much larger. Subscription estimates alone cannot explain the gap or establish where service is available.
 
 ## Reproduce locally
 
@@ -48,6 +48,8 @@ U.S. Census Bureau, [QuickFacts](https://www.census.gov/quickfacts/), 2020–202
 The published percentages are rounded. Ranking nearby estimates can be unstable, and margins of error are absent from this demo. The calculated counts are approximations. The percentages cannot establish why a household lacks a subscription, and rents cannot be used to infer causality.
 
 ## Optional API comparison
+
+> This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.
 
 For a read-only check, supply a [Census API key](https://www.census.gov/data/developers/guidance/api-user-guide.API_Key.html) through the CENSUS_API_KEY environment variable and run `py lab.py --compare-api`. No key belongs in the repository. The client requests [2024 ACS five-year data](https://api.census.gov/data/2024/acs/acs5.html) for Colorado counties, selecting household totals (B11001_001E) and median gross rent (B25064_001E). It compares those fields for the selected counties, reports differences and exits with a nonzero status on mismatch. It never rewrites the public snapshot.
 
