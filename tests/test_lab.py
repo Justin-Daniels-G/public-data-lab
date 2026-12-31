@@ -33,6 +33,8 @@ class TestPipeline(unittest.TestCase):
         self.assertEqual(ranks[0][0], "Denver")
         self.assertEqual(min(ranks, key=lambda r: r[4])[0], "Fremont")
         by_county = {row[0]: row for row in ranks}
+        self.assertEqual(by_county["Denver"][4:], (9, 1, 8))
+        self.assertEqual(by_county["Fremont"][4:], (1, 11, -10))
         for first, second in (("Denver", "Adams"), ("Mesa", "Morgan")):
             with self.subTest(counties=(first, second)):
                 a, b = by_county[first], by_county[second]

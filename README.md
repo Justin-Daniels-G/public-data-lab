@@ -4,6 +4,8 @@
 
 **Which county leads by percentage, and which leads by count?** This analysis uses public Census Bureau estimates for 16 Colorado counties. The [SQL query](sql/example.sql) ranks the share and estimated number of households without a broadband subscription, preserving ties.
 
+Denver moves from a tie for ninth by share to first by count. Fremont moves from first to eleventh. The query’s `rank_gain_by_count` column shows these shifts as +8 and −10. The two rankings answer different questions about the same period. A higher count can help prioritize the number of households reached, while a higher share points to a more widespread gap within a county.
+
 ![Fremont leads on share at 14.6%. Denver leads on estimated count at 23,815 households.](results.svg)
 
 Open the live demo or the downloaded HTML file. Switch between **Share** and **Households**, inspect any of the 16 counties and try the two data quality checks. The dashboard contains a fixed snapshot, so it works without a server, Python or an API key.
