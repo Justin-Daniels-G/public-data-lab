@@ -121,6 +121,14 @@ class TestPipeline(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid rate"):
                 lab.normalize(self.h, self.b)
 
+    def test_shifted_county_boundary_preserves_approved_database(self):
+        before = self.db.read_bytes()
+        code = "".join(self.h[1][3:])
+        self.h[1][3:] = [code[:1], code[1:]]
+        with self.assertRaisesRegex(ValueError, "Invalid ACS geography at row 2"):
+            lab.publish(self.db, self.h, self.b)
+        self.assertEqual(self.db.read_bytes(), before)
+
     def test_mocked_api(self):
         def mock(url, timeout):
             self.assertIn("2024/acs/acs5", url)

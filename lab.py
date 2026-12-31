@@ -34,6 +34,14 @@ def load():
     return json.loads((DATA / "housing.json").read_text(encoding="utf-8")), rows
 
 
+def county_code(state, county, number):
+    """Validate each part before joining them so a shifted boundary cannot pass."""
+    if (state != "08" or not isinstance(county, str)
+            or not re.fullmatch(r"[0-9]{3}", county)):
+        raise ValueError(f"Invalid ACS geography at row {number}")
+    return state + county
+
+
 def fetch_housing(key, opener=urlopen):
     """Optional live comparison. Keep the key out of logs and artifacts."""
     if not key:
@@ -52,10 +60,7 @@ def fetch_housing(key, opener=urlopen):
         if not isinstance(row, list) or len(row) != len(HEADER):
             raise ValueError(f"Unexpected ACS column count at row {number}")
         name, households, rent, state, county = row
-        if (state != "08" or not isinstance(county, str)
-                or not re.fullmatch(r"[0-9]{3}", county)):
-            raise ValueError(f"Invalid ACS geography at row {number}")
-        if state + county not in SCOPE:
+        if county_code(state, county, number) not in SCOPE:
             continue
         if (not isinstance(name, str) or not isinstance(households, str)
                 or not isinstance(rent, (str, type(None)))):
@@ -93,8 +98,8 @@ def normalize(housing, broadband):
     if not housing or housing[0] != HEADER:
         raise ValueError("Unexpected housing header")
     homes, rates, seen_h, seen_b = [], [], set(), set()
-    for name, hh, rent, state, county in housing[1:]:
-        key = state + county
+    for number, (name, hh, rent, state, county) in enumerate(housing[1:], start=2):
+        key = county_code(state, county, number)
         valid_key(key, seen_h, "housing")
         label = SCOPE[key]["name"]
         if name != label + " County, Colorado":
