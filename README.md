@@ -1,12 +1,12 @@
 # Public Data Lab · Colorado broadband subscriptions
 
-[Download interactive HTML](https://github.com/Justin-Daniels-G/public-data-lab/raw/refs/heads/main/index.html) · [Download source and tests](https://github.com/Justin-Daniels-G/public-data-lab/archive/refs/heads/main.zip)
+**[Open live demo](https://justin-daniels-g.github.io/Justin-Daniels-G/broadband.html)** · [Download interactive HTML](https://github.com/Justin-Daniels-G/public-data-lab/raw/refs/heads/main/index.html) · [Download source and tests](https://github.com/Justin-Daniels-G/public-data-lab/archive/refs/heads/main.zip)
 
-**Where is the subscription gap largest?** The answer depends on whether the goal is to reach a large number of households or focus on places with the highest share without a subscription.
+**Where should broadband outreach start?** Among 16 Colorado counties, Fremont had the highest share of households without a subscription. Denver had the largest estimated count. The [SQL query](sql/example.sql) ranks both measures and preserves ties.
 
 ![Fremont leads on share at 14.6%. Denver leads on estimated count at 23,815 households.](results.svg)
 
-Open **[index.html](index.html)** locally. Switch between **Share** and **Households**, inspect any of the 16 counties and select **Replay a duplicate row**. The dashboard contains a fixed snapshot, so it works without a server, Python or an API key.
+Open the live demo or the downloaded HTML file. Switch between **Share** and **Households**, inspect any of the 16 counties and select **Replay a duplicate row**. The dashboard contains a fixed snapshot, so it works without a server, Python or an API key.
 
 | Selected county | Households | Broadband subscription | Gap share | Estimated households without a subscription |
 |---|---:|---:|---:|---:|
