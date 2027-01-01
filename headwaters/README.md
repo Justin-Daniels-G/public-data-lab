@@ -2,6 +2,33 @@
 
 [Explore four watersheds](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Daily runs](https://github.com/Justin-Daniels-G/public-data-lab/actions/workflows/headwaters.yml) · [Regional archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/regional)
 
+## Does a five-day weather outlook improve the shared Transformer?
+
+[Applied research demo](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#research) · [Model](weather_head.py) · [Issue and scoring code](weather_daily.py) · [Daily evidence](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/weather/1.6)
+
+**Decision rule.** Compare mean absolute error on identical gauge, issue and target dates. A lower error for the weather correction supports using that correction at that gauge. Keep the local boosted trees as the operational baseline while evidence accumulates across seasons. Daily forecasts overlap, so the number of matched predictions overstates the number of independent events.
+
+| Research | What Headwaters implements | What differs |
+|---|---|---|
+| [TimeXer](https://arxiv.org/abs/2402.19072) | Cross-attention between an encoded river history and separate temperature and precipitation tokens | A frozen four-gauge encoder supplies the query. A small network predicts corrections in log flow. |
+| [RiverFormer](https://arxiv.org/abs/2611.37214) | Parallel prediction across future days, using weather available at issue time | Five leads, recent discharge measurements and a single mountain weather grid per basin. |
+
+These are local adaptations. The comparison measures the whole correction, including its extra parameters. It cannot isolate the value of cross-attention alone.
+
+### What counts as evidence
+
+The weather head trains on 18,342 complete historical windows ending through December 2022. It sees **observed station weather as a training proxy**. Forecast errors and differences between a grid cell and a mountain station can erode any benefit. No future station observations enter the issued predictions.
+
+For each gauge the job validates the input hash, dates and frozen model against the archived 1.5 prediction. It checks that the unadjusted forecast reproduces, then archives the [NWS grid](https://www.weather.gov/documentation/services-web-api), update time, daily values and predictions. The grid must cover all five Denver calendar days with no gaps or overlaps. An invalid pair is withheld and flagged. The daily score uses first recorded USGS observations and includes only targets with measured flow.
+
+### Did unusually high flows explain the western gains?
+
+The [historical breakdown](https://github.com/Justin-Daniels-G/public-data-lab/blob/a06683ece19a6a52436894a696cfad30a37f7f15/weather/1.6/breakdown.json) separates earlier tree and Transformer errors by whether flow **at the input cutoff** reached each gauge’s pre-2023 90th percentile. Each contribution is the sum of per-issue differences in MAE for that group divided by all eligible issues at the gauge. Positive values favor the Transformer.
+
+None of the 1,359 eligible 2026 issues began at high flow. The Eagle and Roaring Fork advantages therefore came from lower starting flows. A later rise during a forecast is still possible. In 2024–25 the 68 high-flow starts on the Eagle contributed a 4.52 ft³/s disadvantage, outweighing a 1.48 ft³/s advantage on other days. At the Roaring Fork the direction reversed. This is a retrospective diagnostic and leaves the cause of the geographic difference open.
+
+Run `python -m unittest discover` here. After the 1.5 issue exists, run `python weather_daily.py ../build/forecast` with the restored data branch at that path. The first run trains the weather head and saves weights and the diagnostic. Subsequent issues reuse those weights. Archive a new version before changing the model.
+
 ## Does one Transformer work across four rivers?
 
 [Compare by forecast day](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#runoff) · [Paired issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/pooled/1.5) · [Backtest](pooled.json)
@@ -133,6 +160,7 @@ Run `python regional.py` for the frozen comparison and `python regional.py ../bu
 | Jan 1, 2027 | 1.3 | Three-river snow depletion trial and interval scoring | [First intervals](https://github.com/Justin-Daniels-G/public-data-lab/tree/01e637f869f72f91c43c96e9ac64a3bf0b08b3a6/runoff/1.3) |
 | Jan 1, 2027 | 1.4 | Roaring Fork, boosted trees and adaptive ranges | [First four-river forecasts](https://github.com/Justin-Daniels-G/public-data-lab/tree/71e5d3f285e23493610c0bab4e4a80a1ddd03b20/runoff/1.4) |
 | Jan 1, 2027 | 1.5 | Shared four-river Transformer versus local boosted trees | [First paired issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/88ba331f3d7f841afcaeff81011a2cf17639caa5/pooled/1.5) |
+| Jan 1, 2027 | 1.6 | Weather cross-attention and high-flow diagnostics | [First weather issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/a06683ece19a6a52436894a696cfad30a37f7f15/weather/1.6) |
 
 ## Seven-day study · Cache la Poudre River
 
