@@ -16,7 +16,7 @@ FIELDS = ("date", "cfs", "swe_in", "temp_f", "precip_ytd_in", "status")
 
 
 def get(url, **params):
-    req = Request(url + "?" + urlencode(params), headers={
+    req = Request(url + ("?" + urlencode(params) if params else ""), headers={
         "User-Agent": "Headwaters/1.0 (github.com/Justin-Daniels-G/public-data-lab)"})
     for pause in (2, 8, None):
         try:
@@ -28,14 +28,14 @@ def get(url, **params):
             time.sleep(pause)
 
 
-def download(end):
+def download(end, gauge=GAUGE, station=SNOTEL):
     flow = get("https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items",
-               monitoring_location_id=GAUGE, parameter_code="00060", statistic_id="00003",
+               monitoring_location_id=gauge, parameter_code="00060", statistic_id="00003",
                datetime=f"{START}/{end}", limit=10000, f="json")
     snow = get("https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data",
-               stationTriplets=SNOTEL, elements="WTEQ,PREC,TAVG", duration="DAILY",
+               stationTriplets=station, elements="WTEQ,PREC,TAVG", duration="DAILY",
                beginDate=START, endDate=end)
-    return join(flow, snow, end)
+    return join(flow, snow, end, gauge, station)
 
 
 def add(series, day, value, low, high):
@@ -50,20 +50,20 @@ def add(series, day, value, low, high):
         series[day] = float(value)
 
 
-def join(flow, snow, end):
+def join(flow, snow, end, gauge=GAUGE, station=SNOTEL):
     if any(link["rel"] == "next" for link in flow["links"]):
         raise ValueError("Incomplete USGS response")
     river, status, weather = {}, {}, {}
     for f in flow["features"]:
         p = f["properties"]
         if (p["monitoring_location_id"], p["parameter_code"], p["statistic_id"],
-                p["unit_of_measure"]) != (GAUGE, "00060", "00003", "ft^3/s"):
+                p["unit_of_measure"]) != (gauge, "00060", "00003", "ft^3/s"):
             raise ValueError("Unexpected USGS series")
         day = p["time"]
         add(river, day, p["value"], 0, 100000)
         status[day] = p["approval_status"]
     bounds = {"WTEQ": ("in", 0, 150), "TAVG": ("degF", -80, 120), "PREC": ("in", 0, 200)}
-    if len(snow) != 1 or snow[0]["stationTriplet"] != SNOTEL:
+    if len(snow) != 1 or snow[0]["stationTriplet"] != station:
         raise ValueError("Unexpected SNOTEL site")
     for block in snow[0]["data"]:
         meta = block["stationElement"]

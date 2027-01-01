@@ -1,0 +1,46 @@
+{
+  "poudre": {
+    "2024": {
+      "first": "2024-01-01",
+      "last": "2025-12-31",
+      "origins": 720,
+      "mae": {
+        "Persistence": 51.207,
+        "Analogues": 47.498,
+        "Ridge": 43.004,
+        "Transformer": 50.637
+      }
+    },
+    "2026": {
+      "first": "2026-01-01",
+      "last": "2026-12-30",
+      "origins": 346,
+      "mae": {
+        "Persistence": 32.19,
+        "Analogues": 28.431,
+        "Ridge": 30.667,
+        "Transformer": 30.439
+      }
+    }
+  },
+  "clear": {
+    "2024": {
+      "first": "2024-01-01",
+      "last": "2025-12-31",
+      "origins": 712,
+      "mae": {
+        "Persistence": 29.878,
+        "Analogues": 19.388
+      }
+    },
+    "2026": {
+      "first": "2026-01-01",
+      "last": "2026-12-06",
+      "origins": 336,
+      "mae": {
+        "Persistence": 12.727,
+        "Analogues": 12.135
+      }
+    }
+  }
+}

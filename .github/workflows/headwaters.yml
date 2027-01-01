@@ -41,15 +41,32 @@ jobs:
             test "$?" = 2
             git worktree add --orphan -b headwaters-data "$RUNNER_TEMP/forecast"
           fi
-      - run: python headwaters/daily.py "$RUNNER_TEMP/forecast"
+      - name: Seven-day Poudre issue
+        id: original
+        continue-on-error: true
+        run: python headwaters/daily.py "$RUNNER_TEMP/forecast"
+      - name: Five-day regional weather comparison
+        id: regional
+        continue-on-error: true
+        run: python headwaters/regional.py "$RUNNER_TEMP/forecast/regional"
       - name: Publish dated records
         run: |
           cd "$RUNNER_TEMP/forecast"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- inputs.csv observations.json latest.json issues
-          if test -d updates; then git add -- updates; fi
+          if [[ "${{ steps.original.outcome }}" == success ]]; then
+            git add -- inputs.csv observations.json latest.json issues
+            if test -d updates; then git add -- updates; fi
+          fi
+          if [[ "${{ steps.regional.outcome }}" == success ]]; then
+            git add -- regional
+          fi
           if ! git diff --cached --quiet; then
-            git commit -m "Record Poudre forecast for $(TZ=America/Denver date +%F)"
+            git commit -m "Update Front Range forecasts for $(TZ=America/Denver date +%F)"
             git push origin HEAD:refs/heads/headwaters-data
           fi
+      - name: Report any failed or withheld forecasts
+        run: |
+          test "${{ steps.original.outcome }}" = success
+          test "${{ steps.regional.outcome }}" = success
+          python -c 'import json,sys; sys.exit(bool(json.load(open(sys.argv[1]))["withheld"]))' "$RUNNER_TEMP/forecast/regional/latest.json"
