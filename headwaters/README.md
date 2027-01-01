@@ -1,6 +1,25 @@
 # Headwaters · Colorado streamflow
 
-[Explore three watersheds](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Daily runs](https://github.com/Justin-Daniels-G/public-data-lab/actions/workflows/headwaters.yml) · [Regional archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/regional)
+[Explore four watersheds](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Daily runs](https://github.com/Justin-Daniels-G/public-data-lab/actions/workflows/headwaters.yml) · [Regional archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/regional)
+
+## Can boosted trees beat the nearest neighbors?
+
+[Explore the four rivers](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#runoff) · [Results by season](runoff.json) · [Daily forecasts](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/runoff/1.4)
+
+The fourth basin pairs the [Roaring Fork at Glenwood Springs](https://waterdata.usgs.gov/monitoring-location/USGS-09085000/) with [Schofield Pass](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=737). The gauge has 6,208 daily readings from January 2010 through December 30, 2026. One mountain station samples only part of this watershed.
+
+Version 1.4 fits a separate median gradient boosting model for each river and lead using training windows through 2022. Each predicts the change in log(1 + flow) from the last reading available two days before issue. The blend averages the tree and Standard forecasts in flow units. Each row compares the same five-day windows within one river.
+
+| 2026 gauge | Issues | Standard MAE | Boosted MAE | Blend MAE |
+|---|---:|---:|---:|---:|
+| Poudre at Fort Collins | 332 | 29.11 | 28.43 | **28.26** |
+| Clear Creek at Golden | 336 | 12.12 | **10.96** | 11.12 |
+| Eagle below Gypsum | 345 | 36.78 | **33.51** | 33.98 |
+| Roaring Fork at Glenwood Springs | 346 | 96.22 | **89.93** | 91.93 |
+
+Mean absolute error (MAE) is measured in ft³/s. Golden's last eligible target was December 6. Boosted trees beat Standard at each gauge in both 2024–25 and 2026, so the dashboard opens with that model. These are retrospective comparisons. The dated archive tracks how the methods perform on new observations.
+
+For trees and the blend, the interval can widen beyond the seasonal 2023 calibration when recent misses grow. It uses up to 120 fully observed windows and requires at least 60. At Glenwood Springs in 2026, coverage rose from 66.7% to 83.0% for trees, but mean width grew from 223 to 323 ft³/s. The interval score worsened from 474.54 to 487.85. The fixed ranges remain in the historical results for comparison.
 
 ## Do snowmelt features narrow the uncertainty?
 
@@ -16,13 +35,13 @@ The [runoff experiment](melt.py) uses the same 40-neighbor forecasting method in
 | Golden | 18.97 → 17.77 | 15.44 → 17.05 | 336 | 76.7% |
 | Gypsum | 92.32 → 90.25 | 23.08 → 22.82 | 345 | 73.1% |
 
-Mean absolute errors are in ft³/s. The spring gains did not carry through summer at two sites. In 2024–25 the additional features raised full-period error at all three sites. Standard remains the default. Earlier inspection of 2026 and changes to window eligibility make these results exploratory. The daily paired archive supports a prospective assessment.
+Mean absolute errors are in ft³/s. The spring gains did not carry through summer at two sites. In 2024–25 the additional features raised full-period error at all three sites. Standard was the default in version 1.3. Earlier inspection of 2026 and changes to window eligibility make these results exploratory. The daily paired archive supports a prospective assessment.
 
 ### Reading the intervals
 
 I calibrated the ranges on 2023 absolute log1p errors separately by gauge, model, lead and season of the first target. For n calibration windows, the half-width on the log scale is the error at sorted rank ceil(0.8 × (n + 1)). Back-transform both ends and clip the lower bound at zero. Each day has an 80% coverage target. The windows overlap and river conditions change, so coverage can fall short. In spring 2026 the snow-aware ranges at Gypsum covered just 60.9% of targets. The interval score adds ten times the distance outside the bounds to the width. Smaller values reward narrow, well-calibrated ranges.
 
-Run the following commands from this directory after installing requirements. The first two rebuild the historical analyses offline. The last command follows the regional refresh, reuses the Poudre and Clear Creek input files and retrieves Eagle River and Vail Mountain records through the same two public APIs.
+Run the following commands from this directory after installing requirements. The first two rebuild the historical analyses offline. The last command follows the regional refresh, reuses the Poudre and Clear Creek input files and retrieves flow and snow records for the Eagle and Roaring Fork basins through the same two public APIs.
 
 ```sh
 python diagnose.py
@@ -95,6 +114,7 @@ Run `python regional.py` for the frozen comparison and `python regional.py ../bu
 | Jan 1, 2027 | 1.1 | Separate five-day paired weather trial across two watersheds | [First regional issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/07b09bd058d1a9100d6a0859a88c67fe3851ee02/regional) |
 | Jan 1, 2027 | 1.2 | Shared Transformer with paired weather inputs and seasonal evaluation | [First model issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/330b17f69f10455be8243aa8ed0868fbc0946203/shadow/1.2) |
 | Jan 1, 2027 | 1.3 | Three-river snow depletion trial and interval scoring | [First intervals](https://github.com/Justin-Daniels-G/public-data-lab/tree/01e637f869f72f91c43c96e9ac64a3bf0b08b3a6/runoff/1.3) |
+| Jan 1, 2027 | 1.4 | Roaring Fork, boosted trees and adaptive ranges | [First four-river forecasts](https://github.com/Justin-Daniels-G/public-data-lab/tree/71e5d3f285e23493610c0bab4e4a80a1ddd03b20/runoff/1.4) |
 
 ## Seven-day study · Cache la Poudre River
 

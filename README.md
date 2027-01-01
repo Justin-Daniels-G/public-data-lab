@@ -1,6 +1,6 @@
 # Public Data Lab · Colorado
 
-**[Headwaters](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html)** compares streamflow forecasts and prediction intervals for Fort Collins, Golden and Gypsum. At Fort Collins and Golden a daily pipeline records paired five-day predictions with and without National Weather Service inputs and runs a separate seven-day Poudre study. [Inspect the issued records](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/issues) or [review the research and models](headwaters).
+**[Headwaters](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html)** compares streamflow forecasts and prediction intervals for Fort Collins, Golden, Gypsum and Glenwood Springs. At Fort Collins and Golden a daily pipeline records paired five-day predictions with and without National Weather Service inputs and runs a separate seven-day Poudre study. [Inspect the issued records](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/issues) or [review the research and models](headwaters).
 
 ## Colorado broadband subscriptions
 
