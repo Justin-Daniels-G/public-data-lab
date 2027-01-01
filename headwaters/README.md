@@ -57,7 +57,7 @@ python models.py
 python daily.py ../build/forecast
 ```
 
-The first two Python checks use the frozen [reference CSVs](reference) only. The filenames identify the last year of each partition. Compare the training output with [benchmark.json](benchmark.json). Small numerical differences are possible across CPU runtimes. The daily job loads [fixed parameters](parameters.json) without pickle. Run `python freeze.py` only to intentionally regenerate the parameters and benchmark. Daily runs require network access. Keep the output directory between runs to retain the record.
+The unit tests include an offline replay that checks publication, repeat runs, delayed scoring and recovery from a feed failure. The first two Python checks use the frozen [reference CSVs](reference) only. The filenames identify the last year of each partition. Compare the training output with [benchmark.json](benchmark.json). Small numerical differences are possible across CPU runtimes. The daily job loads [fixed parameters](parameters.json) without pickle. Run `python freeze.py` only to intentionally regenerate the parameters and benchmark. Daily runs require network access. Keep the output directory between runs to retain the record.
 
 For a container run, use a persistent volume.
 

@@ -1,6 +1,6 @@
 # Public Data Lab · Colorado
 
-**[Headwaters](headwaters)** forecasts seven days of river flow in Fort Collins. A daily job combines USGS discharge and NRCS snow observations, publishes four forecasts and scores each one as measurements arrive. [Inspect the issued records](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/issues) or [compare the models](headwaters/benchmark.json).
+**[Headwaters](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html)** forecasts seven days of river flow in Fort Collins. A daily job combines USGS discharge and NRCS snow observations, publishes four forecasts and scores each one as measurements arrive. [Inspect the issued records](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/issues) or [review the research and models](headwaters).
 
 ## Colorado broadband subscriptions
 

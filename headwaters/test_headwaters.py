@@ -1,7 +1,11 @@
 import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import numpy as np
-from daily import reconcile, forecast, read
+from daily import publish, reconcile, forecast, read
 from feeds import add, join, DAY, START
 from freeze import load
 from models import ROOT, reference, predict, samples, WINDOW, H, GAP, NAMES
@@ -60,3 +64,32 @@ class Checks(unittest.TestCase):
         later, n = reconcile([issue], {"2027-01-02": (15,"Approved")}, first)
         self.assertEqual(n, 1)
         self.assertEqual(new, later)
+
+    def test_daily_replay(self):
+        # Use four real historical cutoffs. Stub only the expensive refit, network and clock.
+        def subset(end):
+            return self.rows[:(end - START).days + 1]
+
+        with TemporaryDirectory() as tmp, patch("daily.fit", return_value=load()[0]), \
+                patch("daily.download", side_effect=subset) as feed, patch("daily.datetime") as clock:
+            folder = Path(tmp)
+            record = folder / "issues/2026-12-01.json"
+            for day in range(1, 5):
+                clock.now.return_value = datetime(2026, 12, day, 16, tzinfo=timezone.utc)
+                publish(folder)
+                if day == 1:
+                    original = record.read_bytes()
+                    publish(folder)
+                    self.assertEqual(feed.call_count, 1)
+                view = read(folder / "latest.json")
+                self.assertEqual(view["runs"], day)
+                self.assertEqual(view["settled"], int(day == 4))
+            self.assertEqual(record.read_bytes(), original)
+            self.assertEqual(len(view["scores"]), 4)
+            self.assertTrue(all(s["n"] == 1 for s in view["scores"]))
+            clock.now.return_value = datetime(2026, 12, 5, 16, tzinfo=timezone.utc)
+            feed.side_effect = ValueError("stale source")
+            with self.assertRaises(ValueError):
+                publish(folder)
+            self.assertEqual(read(folder / "latest.json"), view)
+            self.assertFalse((folder / "issues/2026-12-05.json").exists())
