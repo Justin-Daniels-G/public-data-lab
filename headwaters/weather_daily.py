@@ -67,6 +67,54 @@ def scores(records, seen):
     return dict(pairs=len(errors), mae=np.mean(errors, axis=0).round(4).tolist() if errors else None)
 
 
+def monitor(records, seen, today):
+    """Track missing readings and weight target dates equally across overlapping issues."""
+    from collections import defaultdict
+    from datetime import date
+
+    cutoff = today - 2 * DAY
+    by_date = defaultdict(list)
+    leads = [[] for _ in range(DAYS)]
+    pending, missing, keys = [], [], set()
+    for record in records:
+        for i, target in enumerate(record["dates"]):
+            day = date.fromisoformat(target)
+            if day != date.fromisoformat(record["issue"]) + (i + 1) * DAY:
+                raise ValueError("Unexpected forecast lead")
+            key = (record["issue"], target)
+            if key in keys:
+                raise ValueError("Duplicate forecast")
+            keys.add(key)
+            if day > cutoff:
+                pending.append(day)
+            elif target not in seen:
+                missing.append(target)
+            else:
+                errors = [abs(record[k][i] - seen[target][0])
+                          for k in ("trees", "shared", "adjusted")]
+                if not np.isfinite(errors).all():
+                    raise ValueError("Nonfinite error")
+                leads[i].append(errors)
+                by_date[day].append(errors)
+
+    def mean(rows):
+        return np.mean(rows, axis=0).round(4).tolist() if rows else None
+
+    days = sorted(by_date)
+    daily = {d: np.mean(by_date[d], axis=0) for d in days}
+    recent = [d for d in days if d > cutoff - 30 * DAY]
+    return dict(
+        issues=len(records), cutoff=str(cutoff), dates=len(days),
+        pending=len(pending), missing=len(missing), missingDates=len(set(missing)),
+        nextCheck=str(min(pending) + 2 * DAY) if pending else None,
+        latest=str(days[-1]) if days else None,
+        mae=mean(list(daily.values())), recentMae=mean([daily[d] for d in recent]),
+        daily=[dict(date=str(d), mae=daily[d].round(4).tolist(), n=len(by_date[d]))
+               for d in recent],
+        leads=[dict(n=len(rows), mae=mean(rows)) for rows in leads],
+    )
+
+
 def publish(folder):
     torch.set_num_threads(1)
     net = load()
@@ -91,7 +139,9 @@ def publish(folder):
                 result = issue(net, head, site, today, rows, read(base), outlook(site, today), path)
                 write(target, result, True)
             records = [read(f) for f in sorted(target.parent.glob("*.json"))]
-            sites[site] = dict(current=read(target), **scores(records, read(runoff / "observations.json")))
+            seen = read(runoff / "observations.json")
+            sites[site] = dict(current=read(target), **scores(records, seen),
+                               monitor=monitor(records, seen, today))
         except (ValueError, OSError, KeyError, IndexError, TypeError) as exc:
             print(f"::warning::{site} withheld: {exc}")
     write(root / "latest.json", dict(version=VERSION, issue=str(today), sites=sites,

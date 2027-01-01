@@ -27,3 +27,26 @@ class WeatherTests(TestCase):
         records = [dict(dates=["a", "b"], trees=[5, 6], shared=[7, 8], adjusted=[9, 10])]
         self.assertIsNone(scores(records, {})["mae"])
         self.assertEqual(scores(records, {"b": [9]}), dict(pairs=1, mae=[3, 1, 1]))
+
+    def test_date_weighting_and_cutoff(self):
+        from weather_daily import monitor
+        from datetime import date
+        rows = [
+            dict(issue="2027-01-01", dates=["2027-01-02", "2027-01-03"],
+                 trees=[1, 7], shared=[2, 7], adjusted=[3, 7]),
+            dict(issue="2027-01-02", dates=["2027-01-03", "2027-01-04"],
+                 trees=[5, 8], shared=[5, 9], adjusted=[5, 10]),
+        ]
+        seen = {day: [1] for day in rows[0]["dates"] + rows[1]["dates"]}
+        r = monitor(rows, seen, date(2027, 1, 5))
+        self.assertEqual((r["dates"], r["pending"], r["nextCheck"]), (2, 1, "2027-01-06"))
+        self.assertEqual(r["mae"], [2.5, 3, 3.5])
+        self.assertEqual(r["leads"][1], dict(n=1, mae=[6, 6, 6]))
+        self.assertEqual(r["leads"][2], dict(n=0, mae=None))
+        del seen["2027-01-03"]
+        late = monitor(rows, seen, date(2027, 2, 5))
+        self.assertEqual((late["missing"], late["missingDates"]), (2, 1))
+        self.assertIsNone(late["recentMae"])
+        self.assertIsNone(monitor(rows, {}, date(2027, 1, 1))["mae"])
+        with self.assertRaises(ValueError):
+            monitor(rows + rows, seen, date(2027, 1, 5))
