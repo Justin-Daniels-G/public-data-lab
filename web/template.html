@@ -2,110 +2,342 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colorado broadband gaps | Public Data Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colorado’s broadband gap · Public Data Lab</title>
 <style>
-:root{--ink:#19352f;--green:#106956;--cream:#f8f7f2;--line:#d8dfd9;--muted:#516760;--gold:#ecac64;--paper:#fff}
+:root{--paper:#fbf8ef;--ink:#1a302f;--sea:#075f61;--dim:#505f59;--line:#cacbbd;--red:#a73f22;--serif:Georgia,"Times New Roman",serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
-body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
-main,header>div{max-width:1170px;margin:auto;padding:0 32px}
-header{background:#122f29;color:#fff}
-.line,header>div,.brand,.toggle{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
-header>div{padding-block:17px}.brand{font-weight:650;letter-spacing:-.4px;font-size:19px}
-header .meta{color:#bfdcd2}
-.meta{font:700 11px/1.6 Consolas,monospace;letter-spacing:1.3px;text-transform:uppercase;color:var(--green)}
-h1,h2,h3,p{margin:0}h1,h2,.big{font-family:Georgia,serif;font-weight:400}
-h1{letter-spacing:-1.7px;line-height:1.12;font-size:clamp(32px,4vw,51px);margin:10px 0 12px}
-h2{font-size:26px;line-height:1.2;letter-spacing:-.55px}
-h3{font-size:16px}
-.intro{margin:32px 0 24px}.intro p{font-size:16px;max-width:800px;color:var(--muted)}
-button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #bdcfc7;border-radius:7px;padding:8px 12px;font-weight:600;font-size:14px}
-button:hover{background:#eff6f1}button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #d87822;outline-offset:2px}
-.toggle{background:#e7ece6;padding:4px;border-radius:10px;gap:3px}
-.toggle button{border:none;background:transparent}
-.toggle [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #172e2419;color:var(--green)}
-.layout{display:grid;grid-template-columns:minmax(0,1.63fr) minmax(300px,1fr);gap:20px;align-items:start}
-.card{background:var(--paper);padding:23px;border-radius:15px;border:1px solid var(--line)}
-.muted,small{font-size:13px;color:var(--muted)}.chart .muted{margin:8px 0 12px}
-.item{width:100%;display:grid;align-items:center;grid-template-columns:21px 90px 1fr 76px;text-align:left;gap:10px;padding:8px 7px;border:1px solid transparent;font-size:14px;line-height:1.35}
-.item[aria-pressed=true]{background:#ebf4ed;border-color:#b2d2bd}.item .rank{color:var(--muted);font-size:12px;text-align:right;font-weight:400}.item strong{text-align:right}
-.track{height:13px;border-radius:3px;background:#f2f3ee}.bar{display:block;height:100%;border-radius:3px;background:#6aab94}.item[aria-pressed=true] .bar{background:var(--green)}
-aside{display:grid;gap:16px}
-.detail{background:#17453b;color:#fff;border-color:#17453b}
-.detail .meta,.detail .muted{color:#bbd9cc}.detail select{background:#1f5548;color:#fff;border:1px solid #569780;padding:5px 7px;max-width:100%}
-.big{font-size:42px;letter-spacing:-1.1px;line-height:1.2;margin-top:15px}.detail p{color:#e6f2ec;font-size:14px}
-.fact{padding:9px 0;display:flex;justify-content:space-between;gap:10px;border-top:1px solid #ffffff36;font-size:14px}
-.detail .facts{margin:17px 0 12px}.detail a{color:#ffe1aa;font-size:13px}a{color:var(--green)}
-.audit p{margin:9px 0;font-size:14px}.audit button{width:100%;margin-top:8px}
-#proof,#mismatch{color:#783b12;background:#fff3e2;padding:13px;font-size:13px;margin-top:12px;border-radius:8px}
-#proof p,#mismatch p{font-size:13px}.audit h3{margin-top:6px}
-details{margin:22px 0 12px;padding:18px 0;border-block:1px solid var(--line)}summary{cursor:pointer;font-weight:650}
-details p{margin-top:12px;max-width:890px;color:var(--muted);font-size:14px}footer{font-size:13px;margin-bottom:38px;color:var(--muted)}
-@media(max-width:930px){.layout{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}header>div,main{padding-inline:18px}.card{padding:17px}.item{grid-template-columns:19px 85px 1fr 70px}}
-@media(max-width:630px){aside{grid-template-columns:1fr}.item{grid-template-columns:16px 72px 1fr 60px;gap:6px;font-size:13px;padding-inline:2px}.intro{margin-top:22px}.intro p{font-size:15px}.chart{padding:14px}.big{font-size:36px}.brand{font-size:17px}.meta{font-size:10px}header>div{gap:5px}.toggle button{font-size:13px}.line{gap:9px}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:normal 30px/1.1 var(--serif);letter-spacing:-.035em}
+a{color:var(--sea);text-underline-offset:4px}
+button,select,summary{font:inherit;cursor:pointer;color:inherit}
+button{border:none;background:transparent;padding:0}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #04696e;outline-offset:3px}
+.wrap{width:min(1190px,92%);margin:auto}
+header,.brand,.line,.toggle,.key,.key span,.legend,footer,nav,.intro{display:flex;align-items:center}
+header,.line,footer,.intro{justify-content:space-between;gap:16px}
+header{padding:16px 0;border-bottom:1px solid var(--ink)}
+.brand{gap:11px;font:700 23px/1 var(--serif);letter-spacing:-.04em}
+.brand svg{width:37px;height:37px}
+nav{gap:23px;font-size:14px}
+.intro{border-bottom:4px double var(--ink);position:relative}
+.intro>div{padding:25px 0;flex:1}
+.eyebrow,.label,.rank,.cap{font:600 12px/1.4 var(--mono);letter-spacing:.075em;text-transform:uppercase}
+.eyebrow{color:var(--red)}
+h1{font-size:clamp(41px,4.8vw,68px);letter-spacing:-.055em;margin:6px 0 11px;line-height:1}
+#summary{max-width:71ch;text-wrap:pretty}
+.ridge{width:33%;align-self:flex-end;margin-bottom:-1px}
+.atlas{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(350px,1fr);gap:4%;padding:24px 0 26px}
+.toggle{gap:0;border:1px solid var(--sea)}
+.toggle button{font-size:14px;font-weight:bold;padding:8px 16px;color:var(--sea)}
+.toggle button:hover{background:#dfebe4}
+.toggle button[aria-pressed=true]{background:var(--sea);color:white}
+#caption{font-weight:bold;line-height:1.25}
+.map-area{min-width:0;container-type:inline-size}
+.map{width:100%;display:block;margin:9px auto 0}
+.county{stroke:#898f80;stroke-width:1;fill-rule:evenodd}
+.county[data-id]{cursor:pointer;stroke:#5b574b}
+.county[data-id]:hover,.county:focus-visible{stroke:var(--sea);stroke-width:3;outline:none}
+.callout{font-weight:bold;fill:var(--ink);font-size:14px;letter-spacing:-.02em;paint-order:stroke;stroke:#f9f6ec;stroke-linejoin:round;stroke-width:4.6px}
+.guide{stroke:#394941;stroke-width:1.1;fill:none}
+.selected{fill:var(--sea)}
+.map g[data-id]{cursor:pointer}
+.map .guide{pointer-events:none}
+.map .county:focus-visible{stroke:#0a2829;stroke-dasharray:6 3;stroke-width:5}
+.map g[data-id]:hover text{text-decoration:underline}
+.scale{font:12px var(--mono);fill:var(--dim)}
+.legend{flex-wrap:wrap;gap:9px 19px;font-size:13px;min-height:37px;justify-content:center;margin:0 0 14px}
+.key{gap:13px;flex-wrap:wrap}
+.key span{gap:5px}
+.swatch{width:15px;height:14px;border:1px solid #453f3538}
+.outside{display:inline-block;margin-right:4px;vertical-align:-2px;background:#e5e5da}
+.symbol{display:inline-block;border-radius:50%;background:#b34729bf;border:1px solid #822f1f}
+#profile{border-block:1px solid var(--ink);padding:13px 0 12px;scroll-margin:20px}
+select{border:none;border-bottom:1px solid var(--sea);border-radius:0;background:var(--paper);padding:2px 4px 3px 0;min-width:0;color:var(--sea);font:700 23px/1.15 var(--serif);letter-spacing:-.04em}
+#source{font-size:13px}
+#detail{margin-top:11px;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+#detail b{font-size:23px;line-height:1.25;letter-spacing:-.04em}
+#detail .position{font-size:14px;margin-left:9px;color:var(--dim)}
+#detail .equation{grid-column:1/-1;margin-top:3px;font-size:15px}
+.muted{color:var(--dim);font-size:14px}
+#detail .muted{grid-column:1/-1;font-size:13px}
+.ranking{border-left:1px solid var(--line);padding-left:7%;min-width:0}
+.ranking h2{font-size:29px}
+.ranking p{margin:8px 0 10px}
+.item{font-size:15px;display:grid;grid-template-columns:22px 83px 1fr 50px;gap:10px;align-items:center;width:100%;padding:7px 6px;text-align:left;border-bottom:1px solid #deded0;min-height:36px}
+.item strong{text-align:right;font-size:14px}
+.rank{font-size:12px;color:var(--dim);font-weight:normal;text-align:right}
+.track{display:block;background:#eae8da;height:9px}
+.bar{display:block;height:100%;background:#be5431}
+.item:hover{background:#eeeade}
+.item[aria-pressed=true]{background:#dceae2;box-shadow:inset 3px 0 var(--sea);font-weight:bold;color:#074b4a}
+.item[aria-pressed=true] .bar{background:var(--sea)}
+#bars{border-top:1px solid var(--line)}
+#rankNote{font-size:13px;margin-top:12px}
+.audit{display:grid;grid-template-columns:1fr 1.1fr;gap:6%;border-top:3px double var(--ink);padding:25px 0}
+.audit h2{margin:7px 0 9px}
+.audit button{width:100%;text-align:left;padding:12px 0;display:flex;align-items:center;justify-content:space-between;font-weight:bold;color:var(--sea);border-bottom:1px solid var(--line)}
+.audit button:after{content:'+';font-size:24px;line-height:1}
+.audit button[aria-expanded=true]:after{content:'−'}
+.audit button:hover{text-decoration:underline;text-underline-offset:4px}
+#mismatch,#proof{font-size:15px;padding:16px;background:#eeeade}
+.audit p{margin:5px 0}
+details{border-block:1px solid var(--line);padding:15px 0}
+summary{font-weight:bold}
+details p{max-width:88ch;margin:12px 0;font-size:15px}
+footer{font-size:13px;padding:20px 0 30px;color:var(--dim)}
+@media(max-width:1070px){
+ .atlas{gap:2.5%}
+ .ranking{padding-left:5%}
+ .item{gap:7px;font-size:14px;min-height:33px;padding-block:6px}
+ #caption{font-size:15px}
+ .toggle button{padding:8px 12px}
+ .key{gap:9px}
+ .legend{font-size:12px}
+ #detail .position{display:block;margin:1px 0}
+}
+@media(max-width:930px){
+ .wrap{width:min(92%,740px)}
+ .atlas,.audit{display:block}
+ .ranking{border:0;padding:24px 0 0}
+ .item{font-size:15px;grid-template-columns:24px 90px 1fr 50px;gap:13px}
+ .audit .tests{margin-top:10px}
+ .ridge{width:29%}
+ h1{font-size:clamp(34px,5.4vw,44px)}
+ #summary{font-size:15px}
+ #detail .position{display:inline;margin-left:8px}
+ .intro>div{padding:19px 0}
+}
+@media(max-width:660px){
+ header{padding:11px 0}
+ .brand{font-size:19px;gap:7px}
+ .brand svg{width:29px;height:29px}
+ nav{gap:12px;font-size:13px}
+ nav a:last-child{display:none}
+ .intro{display:block}
+ .intro>div{padding:20px 0 0}
+ h1{font-size:clamp(33px,7.9vw,47px);margin:7px 0 9px}
+ .eyebrow{font-size:11px;letter-spacing:.045em}
+ .ridge{display:block;width:184px;margin:0 0 0 auto}
+ .atlas{padding-top:15px}
+ .map-area>.line{align-items:stretch;flex-direction:column;gap:10px}
+ .toggle button{flex:1;font-size:15px;padding:7px 0}
+ .map{margin:8px auto 0}
+ .legend{gap:8px 12px;margin-top:6px}
+ .key{gap:8px;justify-content:center}
+ .swatch{width:12px;height:12px}
+ #detail .position{display:block;margin:0}
+ .callout{font-size:18px;stroke-width:5.5px}
+ .map .quiet{display:none}
+ select{font-size:20px}
+ #source{font-size:12px}
+ #profile .line{flex-wrap:wrap;gap:7px}
+ .item{gap:7px;grid-template-columns:18px 80px 1fr 52px}
+ .audit h2,.ranking h2{font-size:26px}
+ footer{flex-direction:column;align-items:start;gap:8px}
+}
+@media(max-width:380px){
+ .eyebrow{font-size:10px}
+ h1{font-size:30px}
+ .key{gap:6px}
+ .key span{gap:3px}
+ .legend{font-size:11px}
+ .callout{font-size:21px}
+}
 </style>
 </head>
 <body>
-<header><div><div class="brand"><svg width="39" height="29" viewBox="0 0 39 29" aria-hidden="true"><circle cx="29" cy="7" r="5" fill="#f1b46b"/><path d="M1 25 13 6 23 21 29 14 38 25Z" fill="#99d4b5"/><path d="m7 16 6-10 6 9-6-3Z" fill="#fff"/></svg>Public Data Lab</div><div class="meta">Colorado &nbsp; / &nbsp; 2020–2024 &nbsp; / &nbsp; 16 counties</div></div></header>
+<div class="wrap">
+<header>
+<div class="brand">
+<svg viewBox="0 0 40 40" aria-hidden="true">
+<circle cx="20" cy="20" r="15" fill="none" stroke="#1a302f" stroke-width="1.4"/>
+<path fill="#1a302f" d="m20 0 3.8 16.2L40 20l-16.2 3.8L20 40l-3.8-16.2L0 20l16.2-3.8Z"/>
+<path fill="#bc4c28" d="m20 0 3.8 16.2L20 20l-3.8-3.8Z"/>
+<path fill="#fbf8ef" d="m20 20 3.8 3.8L20 40zm0 0L0 20l16.2-3.8Z"/>
+<circle cx="20" cy="20" r="2" fill="#fbf8ef"/></svg>
+Public Data Lab</div>
+<nav><a id="toMethods" href="#methods">Methods ↓</a><a href="https://github.com/Justin-Daniels-G/public-data-lab">Source &amp; tests ↗</a></nav>
+</header>
 <main>
-<section class="intro"><div class="meta">Household broadband subscriptions</div>
-<h1>Where is the subscription gap largest?</h1>
-<p id="summary"></p></section>
-<div class="layout">
-<section class="card chart">
-<div class="line"><h2>County comparison</h2><div class="toggle" role="group" aria-label="Ranking measure"><button id="pct">Share</button><button id="est">Households</button></div></div>
-<p class="muted" id="caption"></p>
-<div id="bars"></div>
-<p class="muted">Choose a county for its calculation. Each bar starts at zero and scales to the largest value shown.</p>
+<section class="intro">
+<div>
+<p class="eyebrow">16 counties · Census 2020–2024</p>
+<h1>Colorado’s broadband gap</h1>
+<p id="summary"></p>
+</div>
+<svg class="ridge" viewBox="0 0 440 174" aria-hidden="true">
+<defs>
+<pattern id="engraving" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 1H4" stroke="#fcf6dc" stroke-width="1.7"/></pattern>
+<path id="pine" d="M0 0l-5 12 2-1-5 11 4-2-7 13 5-2-9 13 13-3v8h4v-8l13 3-9-13 5 2-7-13 4 2-5-11 2 1Z"/>
+</defs>
+<circle cx="322" cy="66" r="53" fill="#e99049"/>
+<circle cx="322" cy="66" r="54" fill="url(#engraving)"/>
+<path d="m53 142 38-32 13 3 29-31 13 5 37-34 29 34 36-8 45-22 11 8 15-2 27 28 21-16 11 6 16-16 46 35v74H53Z" fill="#b3bfa7"/>
+<path d="m15 164 70-39 53-25 29-30 24-7 38-38 8 4 15 19 7 1 34 36 17 5 30 22 37 2 63 27v33H15Z" fill="#427271"/>
+<path d="m123 114 44-44 24-7 38-38 8 4 15 19 7 1 34 36-36-26 6 16-28-29 9 26-19-13-21 24 12-31-30 29 8-13-28 14-11 12 17-6Z" fill="#fbf8ef"/>
+<path d="m194 105 26-25 5-16 14 22-13-10-7 16 1-7zm42-26 12 17 9 3-6-16 22 22-23-4z" fill="#b6cbb9"/>
+<path d="m0 174 85-38 15 1 56-25 36 6 66 21 83-32 36-1 63-18v86Z" fill="#225354"/>
+<path d="m55 174 50-18 44-5 46-15 18 6 19-3 14 6 25 1 79-27 33 1 57-16v70Z" fill="#163a38"/>
+<g fill="#163a38">
+<use href="#pine" transform="translate(387 62) scale(1.6)"/><use href="#pine" transform="translate(412 39) scale(2.15)"/>
+<use href="#pine" transform="translate(428 77) scale(1.2)"/><use href="#pine" transform="translate(367 89) scale(.94)"/>
+<use href="#pine" transform="translate(338 105) scale(.8)"/><use href="#pine" transform="translate(355 98) scale(.7)"/>
+<use href="#pine" transform="translate(133 118) scale(.8)"/><use href="#pine" transform="translate(147 110) scale(1.15)"/>
+<use href="#pine" transform="translate(119 130) scale(.65)"/><use href="#pine" transform="translate(166 123) scale(.9)"/>
+<use href="#pine" transform="translate(183 115) scale(.95)"/><use href="#pine" transform="translate(97 137) scale(.69)"/>
+</g>
+<path d="m75 173 94-11 60-14 67 6 52-11-45 13-74-4-60 14Z" fill="#f3d39c"/>
+</svg>
 </section>
-<aside>
-<section class="card detail" id="profile">
-<div class="line"><span class="meta">County detail</span><select aria-label="County detail" id="select"></select></div>
+<section class="atlas" aria-label="Map and ranking">
+<div class="map-area">
+<div class="line">
+<p id="caption"></p>
+<div class="toggle" role="group" aria-label="Ranking measure"><button id="pct">Share</button><button id="est">Households</button></div>
+</div>
+<!-- Colorado geometry adapted from TopoJSON US Atlas via Vega Datasets.
+__NOTICE__
+-->
+<svg id="map" class="map" viewBox="0 0 660 490" role="group" aria-label="Colorado county map. Select a sampled county or use the ranked list.">
+<g id="counties"></g>
+<g id="sample"></g>
+<g id="outline" aria-hidden="true" pointer-events="none"></g>
+<g id="labels"></g>
+<g id="symbols"></g>
+<g aria-hidden="true" class="scale" text-anchor="middle">
+<text x="113" y="13">108° W</text><text x="289" y="13">106° W</text><text x="553" y="13">103° W</text>
+<text x="25" y="486" text-anchor="start">37° N</text><text x="635" y="486" text-anchor="end">37° N</text>
+</g>
+</svg>
+<div class="legend"><div id="key" class="key"></div><span><i class="swatch outside"></i>Outside sample</span></div>
+<section id="profile">
+<div class="line"><select id="select" aria-label="County detail"></select><a id="source" target="_blank" rel="noopener noreferrer">QuickFacts ↗</a></div>
 <div id="detail" aria-live="polite"></div>
 </section>
-<section class="card audit">
-<span class="meta">Data quality &nbsp; / &nbsp; SQL</span>
-<h3>Can a bad join pass a totals check?</h3>
+</div>
+<section class="ranking">
+<h2>County rankings</h2>
+<p class="muted">Select a county on the map or in the list to see its estimates.</p>
+<div id="bars"></div>
+<p class="muted" id="rankNote">Bars start at zero and scale to the top value. Ties share a rank. The sample covers 16 of Colorado’s 64 counties.</p>
+</section>
+</section>
+<section class="audit">
+<div>
+<span class="eyebrow">Checking the SQL join</span>
+<h2>Do the totals catch every error?</h2>
 <p id="integrity"></p>
+</div>
+<div class="tests">
 <button id="swap" aria-controls="mismatch" aria-expanded="false">Swap two counties’ rates</button>
 <div id="mismatch" hidden></div>
 <button id="replay" aria-controls="proof" aria-expanded="false">Replay a duplicate row</button>
 <div id="proof" hidden></div>
+</div>
 </section>
-</aside></div>
-<details><summary>Sources, calculations and limitations</summary>
-<p>U.S. Census Bureau, QuickFacts, 2020–2024 five-year estimates. See each county’s source link. This selected sample covers 16 Colorado counties. It is unsuitable for statewide totals. The data are a fixed snapshot, retrieved December 30, 2026.</p>
+<details id="methods"><summary>Sources, calculations and limitations</summary>
+<p>U.S. Census Bureau, QuickFacts, 2020–2024 American Community Survey five-year estimates. See each county’s source link. This selected sample covers 16 Colorado counties. It is unsuitable for statewide totals. The data are a fixed snapshot, retrieved December 30, 2026.</p>
 <p>Gap share equals 100% minus the published share of households with a broadband Internet subscription. Estimated households without a subscription equal the county household estimate times that gap, rounded to a whole household. These are calculations from rounded survey estimates. Sampling uncertainty and rounding can change the ranking. The sample omits margins of error.</p>
 <p>A subscription measure cannot identify which addresses have service available or which provider serves them. Gross rent describes a different population of renter households and is included for context only. These figures cannot establish whether rent affects adoption.</p>
 <p>Python validates both files, joins them in SQLite and checks that the household total is unchanged. These simulations use saved test results. Python independently recalculates each county estimate from the inputs. A read-only SQL query swaps two rates to test the check. The duplicate test blocks a repeated input and calculates its potential impact. The test runs locally when the Python project is rebuilt.</p>
+<p>County outlines are simplified for display. <a id="geometry">Vega Datasets</a> distributes the <a href="https://github.com/topojson/us-atlas">US Atlas</a> boundaries derived from U.S. Census Bureau maps. This page uses a local equirectangular projection. Circles represent counts by area and sit at representative points inside each county.</p>
 </details>
-<footer>Justin Gallegos &nbsp; / &nbsp; Public Data Lab &nbsp; / &nbsp; Derived estimates and interpretations are the author’s own.</footer>
 </main>
+<footer><span>Justin Gallegos · Derived estimates and interpretations are my own.</span><a href="https://github.com/Justin-Daniels-G/public-data-lab">Source and tests ↗</a></footer>
+</div>
 <script>
 const data=__DATA__;
 const $=id=>document.getElementById(id),num=n=>n.toLocaleString('en-US'),pc=n=>n.toFixed(1)+'%';
 const ordered=k=>[...data.rows].sort((a,b)=>b[k]-a[k]||a.county.localeCompare(b.county));
 const topRate=ordered('gap_pct')[0],topCount=ordered('gap_est')[0];
 let field='gap_pct',selected=topRate.fips;
-$('summary').textContent=topRate.county+' has the highest share of households without a broadband subscription ('+pc(topRate.gap_pct)+'). '+topCount.county+' has the largest estimated number ('+num(topCount.gap_est)+'). Compare both measures across the selected counties.';
+$('summary').textContent=topRate.county+' has the highest share of households without a broadband subscription ('+pc(topRate.gap_pct)+'). '+topCount.county+' leads by count, with an estimated '+num(topCount.gap_est)+' households without one.';
 for(const row of [...data.rows].sort((a,b)=>a.county.localeCompare(b.county))){
  const o=document.createElement('option');o.value=row.fips;o.textContent=row.county+' County';$('select').append(o);
 }
+const atlas=__ATLAS__;
+// Interior points, label positions and text anchors in the 660 × 490 map frame.
+const callouts={
+ '08001':[445,145,532,143,'start'], '08003':[308,407,268,427,'end'],
+ '08013':[344,120,279,117,'end'], '08031':[383,165,532,179,'start'],
+ '08035':[386,206,532,211,'start'], '08041':[415,264,532,265,'start'],
+ '08043':[329,303,252,303,'end'], '08045':[103,184,67,107,'middle'],
+ '08059':[351,179,277,178,'end'], '08067':[117,436,70,391,'middle'],
+ '08069':[326,58,243,60,'end'], '08077':[82,245,189,248,'start'],
+ '08085':[66,318,182,337,'start'], '08087':[479,100,532,102,'start'],
+ '08101':[416,347,532,350,'start'], '08123':[414,66,532,61,'start']
+};
+const shades=['#f9d895','#efab58','#db7039','#b8472a','#7a252c'];
+const rateColor=n=>shades[Math.min(4,Math.floor(n/3))];
+const radius=n=>18*Math.sqrt(n/topCount.gap_est);
+const rankOf=(r,k)=>1+data.rows.filter(x=>x[k]>r[k]).length;
+const rankText=(r,k)=>(data.rows.filter(x=>x[k]===r[k]).length>1?'Tied for ':'')+'#'+rankOf(r,k);
+const scope=data.rows.map(r=>r.fips);
+$('toMethods').onclick=()=>{$('methods').open=true};
+$('source').setAttribute('title','County source on Census QuickFacts');
+$('geometry').setAttribute('href',atlas.source);
+$('counties').innerHTML=Object.entries(atlas.paths).filter(([id])=>!scope.includes(id))
+ .map(([,d])=>'<path class="county" fill="#e5e5da" d="'+d+'"/>').join('');
+function paintMap(pct){
+ const rows=data.rows;
+ const labels=[],dots=[],shapes=[];
+ for(const r of rows){
+  const id=r.fips,[cx,cy,x,y,anchor]=callouts[id],active=id===selected;
+  const tone=pct?rateColor(r.gap_pct):'#f4e6ce';
+  const value=pct?pc(r.gap_pct):num(r.gap_est);
+  const desc=r.county+' County, '+value+(pct?' without a subscription':' households without a subscription');
+  const attr='data-id="'+id+'"';
+  shapes.push('<path class="county" '+attr+' role="button" tabindex="0" aria-pressed="'+active+'" aria-label="'+desc+'" fill="'+tone+'" d="'+atlas.paths[id]+'"><title>'+desc+'</title></path>');
+  const end=x+(anchor==='end'?6:anchor==='start'?-6:0);
+  const elbow=anchor==='middle'?cx+(end-cx)*.6:cx+(end-cx)*.38;
+  const quiet=!active&&id!==topRate.fips&&id!==topCount.fips;
+  labels.push('<g '+attr+' aria-hidden="true" class="'+(quiet?'quiet':'')+'"><path d="M'+cx+','+cy+' L'+elbow+','+y+' H'+end+'" class="guide"/>'+
+   '<text class="callout '+(active?'selected':'')+'" x="'+x+'" y="'+(y+5)+'" text-anchor="'+anchor+'">'+r.county+'</text></g>');
+  dots.push('<circle '+attr+' cx="'+cx+'" cy="'+cy+'" r="'+(pct?(active?5:2.7):radius(r.gap_est))+'" fill="'+(pct?'#143e3c':'#b34729')+'" fill-opacity="'+(pct?1:.85)+'" stroke="'+(pct?'#fffbee':'#822f1f')+'" stroke-width="1" style="cursor:pointer"><title>'+desc+'</title></circle>');
+ }
+ $('sample').innerHTML=shapes.join('');
+ $('outline').innerHTML=pct?'<path d="'+atlas.paths[selected]+'" fill="none" stroke="#fcfaf0" stroke-width="6"/><path d="'+atlas.paths[selected]+'" fill="none" stroke="#075f61" stroke-width="3.8"/>':'';
+ if(!pct){
+  const [cx,cy]=callouts[selected],size=radius(rows.find(r=>r.fips===selected).gap_est);
+  dots.push('<circle cx="'+cx+'" cy="'+cy+'" r="'+(size+2.5)+'" fill="none" stroke="#075f61" stroke-width="3" pointer-events="none"/>');
+ }
+ $('symbols').innerHTML=dots.join('');
+ $('labels').innerHTML=labels.join('');
+ $('key').innerHTML=pct?['<3%','3–5.9%','6–8.9%','9–11.9%','12%+'].map((label,i)=>'<span><i class="swatch" style="background:'+shades[i]+'"></i>'+label+'</span>').join(''):
+  [1000,5000,20000].map(n=>'<span><i class="symbol" style="width:'+2*radius(n)/6.6+'cqw;aspect-ratio:1"></i>'+num(n)+'</span>').join('');
+}
+function selectMap(e){
+ const target=e.target.closest('[data-id]');
+ if(!target)return;
+ selected=target.getAttribute('data-id');
+ draw();
+ if(e.type==='keydown')$('sample').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+}
+$('map').onclick=selectMap;
+$('map').onkeydown=e=>{
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();selectMap(e)}
+};
 function draw(){
  const pct=field==='gap_pct',list=ordered(field);
- $('caption').textContent=pct?'Share of households without a subscription':'Estimated households without a subscription';
+ paintMap(pct);
+ $('caption').textContent=pct?'Share without a subscription':'Estimated households without a subscription';
  $('pct').setAttribute('aria-pressed',pct);$('est').setAttribute('aria-pressed',!pct);
  $('bars').innerHTML='';
  for(const r of list){
   const b=document.createElement('button');b.className='item';b.setAttribute('aria-pressed',selected===r.fips);
-  const rank=1+list.filter(x=>x[field]>r[field]).length;
+  const rank=rankOf(r,field);
   b.innerHTML='<span class="rank">'+rank+'</span><span>'+r.county+'</span><span class="track"><span class="bar" style="width:'+100*r[field]/list[0][field]+'%"></span></span><strong>'+(pct?pc(r.gap_pct):num(r.gap_est))+'</strong>';
   b.onclick=()=>{selected=r.fips;draw();$('bars').querySelector('[aria-pressed=true]').focus({preventScroll:true});if(innerWidth<=930)$('profile').scrollIntoView({block:'nearest'})};
   $('bars').append(b);
  }
  const r=list.find(x=>x.fips===selected);$('select').value=selected;
- const facts=[['All households',num(r.households)],['Subscribed',pc(r.subscribed_pct)],['Subscription gap',pc(r.gap_pct)],['Median monthly gross rent',r.rent===null?'Unavailable':'$'+num(r.rent)]];
- $('detail').innerHTML='<div class="big">≈ '+num(r.gap_est)+'</div><p>households without a broadband subscription</p><div class="facts">'+facts.map(([k,v])=>'<div class="fact"><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div><p class="muted">'+num(r.households)+' × '+pc(r.gap_pct)+' ≈ '+num(r.gap_est)+'</p><a target="_blank" rel="noopener noreferrer" href="'+data.meta.counties[selected].url+'">QuickFacts · FIPS '+selected+' ↗</a>';
+ $('source').setAttribute('href',data.meta.counties[selected].url);
+ $('detail').innerHTML='<div><b>'+pc(r.gap_pct)+'</b><span class="position">'+rankText(r,'gap_pct')+' by share</span></div>'+
+  '<div><b>≈ '+num(r.gap_est)+'</b><span class="position">'+rankText(r,'gap_est')+' by count</span></div>'+
+  '<p class="equation">'+num(r.households)+' households × '+pc(r.gap_pct)+' without a subscription ≈ '+num(r.gap_est)+'</p>'+
+  '<p class="muted">Subscribed '+pc(r.subscribed_pct)+' · Median monthly gross rent '+(r.rent===null?'unavailable':'$'+num(r.rent))+' · FIPS '+r.fips+'</p>';
 }
 $('pct').onclick=()=>{field='gap_pct';selected=topRate.fips;draw()};
 $('est').onclick=()=>{field='gap_est';selected=topCount.fips;draw()};

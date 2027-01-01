@@ -8,7 +8,7 @@ Denver moves from a tie for ninth by share to first by count. Fremont moves from
 
 ![Fremont leads on share at 14.6%. Denver leads on estimated count at 23,815 households.](results.svg)
 
-Open the live demo or the downloaded HTML file. Switch between **Share** and **Households**, inspect any of the 16 counties and try the two data quality checks. The dashboard contains a fixed snapshot, so it works without a server, Python or an API key.
+Open the live demo or the downloaded HTML file. Choose **Share** to compare percentages by shading or **Households** to compare counts by circle area. Select a county on the map or in the ranked list to see the calculation and both ranks. Gray areas lie outside the sample. The dashboard contains a fixed snapshot, so it works without a server, Python or an API key.
 
 | Selected county | Households | Broadband subscription | Gap share | Estimated households without a subscription |
 |---|---:|---:|---:|---:|
@@ -45,6 +45,14 @@ py -c "import sqlite3, pathlib; db=sqlite3.connect('build/approved.sqlite'); pri
 3. SQLite builds the [county_gap view](sql/county.sql) in a temporary database. A one-to-one join must retain all 16 rows and the sum of 1,847,467 households. The process closes and replaces the prior database only after validation succeeds. That replacement covers the database. HTML and CSV exports can be regenerated separately by rerunning the script.
 4. The build deliberately resubmits a duplicate Denver record. The key check blocks it. The script verifies the approved database is byte-for-byte unchanged. Without the guard, a simple join would inflate the household sum by 335,428. A separate test breaks the SQL join to exercise rollback after staging.
 5. Review the [audit evidence](reports/audit.json), [county output](reports/counties.csv), and [ranking query](sql/example.sql). The dashboard replays the evidence. Running the script performs the actual test.
+
+## County map
+
+The [boundary file](https://github.com/vega/vega-datasets/blob/a735a05fc80c88d30a3deed8496cd4e18025103c/data/us-10m.json) comes from Vega Datasets and uses Census Bureau geography distributed through [US Atlas](https://github.com/topojson/us-atlas). The map includes the [ISC notice](web/US-ATLAS-LICENSE.txt). County outlines are generalized for display. The period label describes the household estimates.
+
+The dashboard joins the 16 estimates to [64 county shapes](web/colorado.json) by five-digit FIPS code. Markers sit at points inside the counties chosen for label placement. Only circle area represents household count. The positions do not indicate individual households or coverage locations.
+
+The normal build uses the bundled shapes. To regenerate them, save the linked boundary file locally as `us-10m.json`, then run `python scripts/map.py us-10m.json` followed by `python lab.py`. The converter decodes shared TopoJSON arcs, selects Colorado and projects them onto a local equirectangular grid with a standard parallel of 39° N.
 
 ## Sources and interpretation
 

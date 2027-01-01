@@ -232,7 +232,15 @@ def build():
         writer.writeheader()
         writer.writerows(rows)
     template = (ROOT / "web/template.html").read_text(encoding="utf-8")
-    (ROOT / "index.html").write_text(template.replace("__DATA__", encoded.replace("<", r"\u003c")), encoding="utf-8")
+    web = ROOT / "web"
+    atlas = json.loads((web / "colorado.json").read_text(encoding="utf-8"))
+    if len(atlas["paths"]) != 64 or any(row["fips"] not in atlas["paths"] for row in rows):
+        raise ValueError("Missing county geometry")
+    notice = (web / "US-ATLAS-LICENSE.txt").read_text(encoding="utf-8")
+    html = template.replace("__DATA__", encoded.replace("<", r"\u003c"))
+    html = html.replace("__ATLAS__", json.dumps(atlas, sort_keys=True))
+    html = html.replace("__NOTICE__", notice.rstrip())
+    (ROOT / "index.html").write_text(html, encoding="utf-8")
     print(len(rows), "approved counties.", report["replay"])
 
 
