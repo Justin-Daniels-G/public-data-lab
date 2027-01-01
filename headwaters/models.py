@@ -7,9 +7,10 @@ import torch
 from torch import nn
 
 from feeds import DAY, START, read_csv
+from forecast_calendar import GAP, select
 
 ROOT = Path(__file__).resolve().parent
-WINDOW, GAP, H = 56, 2, 7
+WINDOW, H = 56, 7
 NAMES = ("Persistence", "Ridge", "Transformer")
 VERSION = "1.0"
 torch.set_num_threads(1)
@@ -106,7 +107,7 @@ def interval(pred, width):
     return np.maximum(0, np.expm1(center-width)), np.expm1(center+width)
 
 
-def benchmark(rows):
+def benchmark(rows, *, frozen=None, legacy=False):
     x, y = samples(rows)
     first = START + DAY * (WINDOW + GAP)
     def index(year):
@@ -114,7 +115,10 @@ def benchmark(rows):
     stop = index(2023) - H + 1
     calibration = slice(index(2023), index(2024) - H + 1)
     test = slice(index(2024), index(2026) - H + 1)
-    model = fit(x[:stop], y[:stop])
+    if not legacy:
+        calibration, cal_range = select(range(len(y)), 2023, 2024, H, WINDOW - 1)
+        test, test_range = select(range(len(y)), 2024, 2026, H, WINDOW - 1)
+    model = fit(x[:stop], y[:stop]) if frozen is None else frozen
     cal = predict(model, x[calibration])
     mae = abs(cal - y[calibration]).mean((1, 2))
     winner = int(mae.argmin())
@@ -131,6 +135,15 @@ def benchmark(rows):
             "mae": round(float(errors[i].mean()), 3),
             "leads": errors[i].mean(0).round(3).tolist(),
             "coverage": round(float(covered[i].mean()), 4)}
+    if not legacy:
+        report.update(calendar="as-of-v1", periods=dict(calibration=cal_range, test=test_range))
+        for i, name in enumerate(NAMES):
+            miss = np.maximum(low[i]-y[test], 0) + np.maximum(y[test]-high[i], 0)
+            width = high[i]-low[i]
+            report["models"][name].update(
+                width=round(float(width.mean()), 4),
+                intervalScore=round(float((width + 10 * miss).mean()), 4),
+                logHalfWidths=widths[i].round(8).tolist())
     return report, model, widths
 
 

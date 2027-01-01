@@ -5,6 +5,7 @@ from datetime import date
 import numpy as np
 from feeds import DAY, START, read_csv
 from regional import DAYS, history, ROOT
+from forecast_calendar import select
 
 VERSION = "1.4"
 SITES = {
@@ -148,13 +149,18 @@ def retrace(lib, x, q, y):
     return use, p, np.abs(np.log1p(p) - np.log1p(y[use, None, :]))
 
 
-def study(rows):
+def study(rows, *, legacy=False):
     lib = Library(rows)
     x, q, y = features(rows)
     ids = np.arange(len(y))
     ready = ids[np.isfinite(x[: len(ids)]).all(1) & np.isfinite(y).all(1)]
 
+    periods = {}
+
     def split(start, end):
+        if not legacy:
+            indices, periods[start] = select(ready, start, end, DAYS)
+            return np.array(indices)
         return ready[
             (ready + 3 >= (date(start, 1, 1) - START).days)
             & (ready + 2 + DAYS < (date(end, 1, 1) - START).days)
@@ -199,9 +205,10 @@ def study(rows):
                 },
             )
         runs[start] = run
-    return dict(
-        examples=len(lib.x), calibration=len(calibration), widths=widths, runs=runs
-    )
+    result = dict(examples=len(lib.x), calibration=len(calibration), widths=widths, runs=runs)
+    if not legacy:
+        result.update(calendar="as-of-v1", periods=periods)
+    return result
 
 
 if __name__ == "__main__":

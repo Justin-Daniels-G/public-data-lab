@@ -22,7 +22,7 @@ def load():
 
 
 if __name__ == "__main__":
-    report, (ridge, net), width = benchmark(reference())
+    report, (ridge, net), width = benchmark(reference(), legacy=True)
     values = {"ridge": ridge.tolist(), "width": width.tolist(),
               "encoder": {k: encode(v.numpy().astype("<f4")) for k, v in net.state_dict().items()}}
     for file, data in [("benchmark", report), ("parameters", values)]:

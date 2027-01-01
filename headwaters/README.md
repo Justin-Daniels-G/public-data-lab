@@ -2,6 +2,8 @@
 
 [Explore four watersheds](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Daily runs](https://github.com/Justin-Daniels-G/public-data-lab/actions/workflows/headwaters.yml) · [Regional archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/regional)
 
+**[Revised historical comparison](../studies/calendar.md)** · Accounting for the two-day reporting delay at year boundaries leaves 723 seven-day test windows. Ridge still led the Transformer by about 16%. The original v1.0 and v1.4 results below document the experiments as launched.
+
 ## Does a five-day weather outlook improve the shared Transformer?
 
 [Applied research demo](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#research) · [Model](weather_head.py) · [Issue and scoring code](weather_daily.py) · [Daily evidence](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/weather/1.6)
@@ -229,7 +231,7 @@ python models.py
 python daily.py ../build/forecast
 ```
 
-The unit tests include an offline replay that checks publication, repeat runs, delayed scoring and recovery from a feed failure. The first two Python checks use the frozen [reference CSVs](reference) only. The filenames identify the last year of each partition. Compare the training output with [benchmark.json](benchmark.json). Small numerical differences are possible across CPU runtimes. The daily job loads [fixed parameters](parameters.json) without pickle. Run `python freeze.py` only to intentionally regenerate the parameters and benchmark. Daily runs require network access. Keep the output directory between runs to retain the record.
+The unit tests include an offline replay that checks publication, repeat runs, delayed scoring and recovery from a feed failure. The first two Python checks use the frozen [reference CSVs](reference) only. The filenames identify the last year of each partition. The default model and runoff scripts use the revised calendar. Use the legacy=True argument to benchmark or study to reproduce the original comparison. Small numerical differences are possible across CPU runtimes. The daily job loads [fixed parameters](parameters.json) without pickle. Run `python freeze.py` only to intentionally regenerate the parameters and benchmark. Daily runs require network access. Keep the output directory between runs to retain the record.
 
 For a container run, use a persistent volume.
 

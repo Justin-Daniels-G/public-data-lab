@@ -46,7 +46,7 @@ class RunoffTests(TestCase):
     def test_rebuilt_eagle(self):
         import json
 
-        rebuilt = json.loads(json.dumps(study(archive("eagle"))))
+        rebuilt = json.loads(json.dumps(study(archive("eagle"), legacy=True)))
         self.assertEqual(rebuilt, read(ROOT / "runoff.json")["eagle"])
 
     def test_roaring_fork_and_blend(self):
