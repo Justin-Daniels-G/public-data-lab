@@ -9,6 +9,30 @@
 | Cache la Poudre | [Fort Collins](https://waterdata.usgs.gov/monitoring-location/USGS-06752260/) | [Joe Wright](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=551) | [BOU 35,100](https://api.weather.gov/gridpoints/BOU/35,100) |
 | Clear Creek | [Golden](https://waterdata.usgs.gov/monitoring-location/USGS-06719505/) | [Loveland Basin](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=602) | [BOU 31,61](https://api.weather.gov/gridpoints/BOU/31,61) |
 
+## Shared Transformer · Five-day trial
+
+[Seasonal error explorer](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#seasons) · [Model registry](registry.json) · [Issued pairs](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/shadow/1.2)
+
+Can a model learn runoff patterns across two watersheds, and does it benefit from a forecast of upcoming weather? I trained one [PyTorch encoder](paired.py) on 9,205 windows from Fort Collins and Golden through 2022. Each example includes ten daily input tokens with a site indicator and five outlook tokens. The model estimates five log-flow changes in one pass. During training I used historical station weather as a proxy for the outlook, randomly hiding the entire outlook in about half the examples. Actual forecasts have errors and can differ systematically from local readings.
+
+**The new model is under evaluation.** For the historical test I hid the outlook on every date. The table uses the same eligible five-day windows for every model within each row. These evaluation periods have been inspected during development. The evidence for the effect of weather will come from forecasts issued prospectively.
+
+| Site | Period | Issues | Last flow | Analogues | Shared encoder |
+|---|---|---:|---:|---:|---:|
+| Fort Collins | 2024–25 | 717 | 51.40 | 47.67 | **47.21** |
+| Fort Collins | 2026 | 340 | 32.56 | **28.71** | 34.61 |
+| Golden | 2024–25 | 706 | 29.88 | **19.45** | 21.43 |
+| Golden | 2026 | 336 | 12.73 | **12.14** | 13.02 |
+
+All errors are MAE in ft³/s. The shared model struggled in summer 2026 at Fort Collins, averaging 51.08 versus 29.93 for analogues across 82 issues. Each season uses the month of the first target, with December through February grouped as winter. Ten complete days of daily inputs are required, so some windows in the earlier regional study drop out. The incomplete December record and overlapping targets limit comparisons across periods.
+
+### Operation and model controls
+
+- [Daily inference](shadow.py) checks the weight digest, input snapshot, issue timestamps and target dates. It reuses the NWS outlook already collected for each basin. One pass hides the outlook and the other supplies it. The original analogue forecasts remain available independently.
+- Each issue records both passes, the weather-informed analogue and persistence. All four use the same observed target pairs. The first-seen gauge record fixes the score. After 28 consecutive observed day-one targets, compare MAE across two adjacent 14-day blocks. GitHub Actions warns if the recent weather model error exceeds the corresponding persistence error by more than 10%. This tracks changes in forecast error and does not diagnose their cause.
+- For an offline rebuild run `python paired.py` in a clean checkout. It regenerates the registry and weights. Inspect differences before release. To issue a local comparison, run `python shadow.py ../build/forecast` after the two ingestion commands. The scheduled job runs all three stages.
+- Treat registered weights and dated issues as fixed. Use a new version and a separate archive for new weights. Before changing the default, compare matched prospective issues across seasons and review high-flow misses separately. No automatic promotion is enabled.
+
 ## Five-day regional experiment
 
 The [history-only benchmark](comparison.json) freezes the search library at December 31, 2022. Every model in a row gets the same complete five-day targets, with observations ending two days before issue. Results are mean absolute error in ft³/s. Compare models **within a row** because the two gauges have different flow regimes.
@@ -37,6 +61,7 @@ Run `python regional.py` for the frozen comparison and `python regional.py ../bu
 |---|---|---|---|
 | Jan 1, 2027 | 1.0 | Seven-day Poudre forecast and fixed baseline models | [Original forecast](https://github.com/Justin-Daniels-G/public-data-lab/blob/fca0699d6040c7604e93665caf01a74b35288965/issues/2027-01-01.json) |
 | Jan 1, 2027 | 1.1 | Separate five-day paired weather trial across two watersheds | [First regional issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/07b09bd058d1a9100d6a0859a88c67fe3851ee02/regional) |
+| Jan 1, 2027 | 1.2 | Shared Transformer with paired weather inputs and seasonal evaluation | [First model issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/330b17f69f10455be8243aa8ed0868fbc0946203/shadow/1.2) |
 
 ## Seven-day study · Cache la Poudre River
 

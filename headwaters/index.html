@@ -40,6 +40,20 @@ body:has(.atlas) .drawing{width:min(57%,810px)}
 .results h3{margin-bottom:15px}
 @media(max-width:980px){.atlas{grid-template-columns:1fr 1.25fr;gap:3%}.tabs{gap:14px}.tabs a{font-size:14px}.wxrow button{font-size:13px}.readings{gap:2%}.readings small{font-size:12px}}
 @media(max-width:760px){.atlas,.results{grid-template-columns:100%;gap:24px}.relief{max-height:460px;width:100%;background:#ebe8dc}.maplegend{justify-content:center}body:has(.atlas) .mast{padding:15px 0 28px}body:has(.atlas) h1{font-size:clamp(42px,11vw,60px)}body:has(.atlas) .drawing{height:100%;width:67%;mask-image:linear-gradient(to right,transparent 0%,#000 98%)}body:has(.atlas) .subtitle{font-size:13px;max-width:55%}body:has(.atlas) .brand{font-size:10px}.selector{margin:10px 0 18px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;text-align:center;width:100%}.tabs a{font-size:14px;padding:9px 0 6px}.status{margin:6px auto 8px}.readings .number span{font-size:13px}.readings .number{font-size:27px}.wxrow b{font-size:16px}.wxrow button{font-size:12px}.wxrow small{font-size:11px}.wxrow{gap:1px}.maplegend{font-size:12px}.selector button{font-size:15px}}
+.experiments{display:flex;align-items:center;gap:20px;margin-bottom:26px;font:600 14px Arial}
+.experiments a{padding:10px 0;text-decoration:none;color:var(--water)}
+.experiments a[aria-current]{border-bottom:3px solid var(--warm);color:var(--night)}
+.bench{display:grid;grid-template-columns:1.5fr 1fr;gap:5%}
+.bench h3{margin:13px 0}.bench select{margin:5px 6px 5px 0}
+.compare{display:grid;grid-template-columns:74px 1fr 48px;gap:7px 11px;align-items:center;border-bottom:1px solid var(--edge);padding:13px 0;font:14px var(--mono)}
+.compare strong{grid-row:span 3}.compare small{display:block;font-size:11px;font-weight:400}
+.compare i{height:9px;display:block;border-radius:0 2px 2px 0}
+.compare span{text-align:right}.compare .best{font-weight:700;color:var(--water)}
+.key .square:before{height:9px;margin-bottom:0}
+.bench .key{margin:16px 0 0}.bench td,.bench th{font-size:14px}
+.bench .controls{margin:16px 0}
+.summaryBox{margin-top:20px;background:var(--night);color:#f8f7ec;padding:20px 24px;border-radius:4px}.summaryBox .label{color:#f8c993;margin-bottom:7px}
+@media(max-width:900px){.bench{grid-template-columns:100%;gap:25px}.experiments{font-size:13px;gap:13px}.bench td,.bench th{font-size:13px}}
 </style>
 <header>
 <div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
@@ -179,7 +193,7 @@ function models(){
  <p class="fine">I adapted the weekly patch idea from time-series research. An attention layer reads eight weeks of river, snow and weather measurements and predicts seven changes in flow at once.</p>
  <p class="callout">Unlike RiverFormer, this model uses observed discharge and omits future weather forecasts. A storm outside the input window can surprise it.</p>
  <div class="actions"><a href="https://arxiv.org/abs/2611.37214">RiverFormer ↗</a><a href="https://arxiv.org/abs/2211.14730">PatchTST ↗</a></div>
- <a class="cta" href="#record">Compare incoming forecasts →</a></aside></div>`
+ <a class="cta" href="#seasons">Explore seasonal errors →</a><br><a class="cta" href="#record">Compare incoming forecasts →</a></aside></div>`
  const max=Math.max(...m.Ridge.leads,...m.Transformer.leads)
  $('bars').innerHTML=m.Ridge.leads.map((v,i)=>'<div class="bar"><span>Day '+(i+1)+'</span><div><i style="width:'+100*v/max+'%"></i><i style="width:'+100*m.Transformer.leads[i]/max+'%"></i></div><span>'+fmt(v)+'<br>'+fmt(m.Transformer.leads[i])+'</span></div>').join('')
 }
@@ -291,7 +305,7 @@ function watersheds(){
  <div><div id="map"></div>
  <div class="maplegend"><span><i>▲</i> Snow station</span><span>● River gauge</span><span style="color:#145e79">━ Main channel</span></div>
  <div class="note">Select either watershed. Shading marks the land draining to each gauge. <a href="https://api.water.usgs.gov/docs/nldi/basin/">USGS boundaries</a> over <a href="https://www.usgs.gov/3d-elevation-program">3DEP terrain</a>.</div></div>
- <section><div class="label">Front Range · Five-day experiment</div>
+ <section><div class="line"><div class="label">Front Range · Five-day experiment</div><a class="cta" href="#seasons">Seasonal errors →</a></div>
  <div class="selector"><button data-select="poudre" aria-pressed="${basin==='poudre'}">Cache la Poudre</button><button data-select="clear" aria-pressed="${basin==='clear'}">Clear Creek</button></div>
  <h2>${name}</h2><div class="note fine">${town}, Colorado · Observed through ${date(c.cutoff,true)}</div>
  <div class="readings"><div><small>River flow</small><div class="number">${fmt(c.readings[0])} <span>ft³/s</span></div></div><div><small>Snow water</small><div class="number">${fmt(c.readings[1])} <span>in</span></div></div><div><small>Mountain air</small><div class="number">${fmt(c.readings[2])} <span>°F</span></div></div></div>
@@ -325,14 +339,249 @@ function watersheds(){
  })
 }
 
+const registry={
+  "version": "1.2",
+  "stage": "shadow",
+  "sha256": "3d17d0ff606dcafa40e2a66109cdbc45e68bcee81ce5ca0b0d0325155534ab75",
+  "trainThrough": "2022-12-31",
+  "examples": 9205,
+  "torch": "2.9.1+cpu",
+  "sites": [
+    "poudre",
+    "clear"
+  ],
+  "horizon": 5,
+  "evaluation": "Outlook masked. Same issue dates per site and period.",
+  "results": {
+    "poudre": {
+      "2024": {
+        "Winter": {
+          "n": 177,
+          "mae": {
+            "Last flow": 8.052,
+            "Analogues": 7.76,
+            "Shared encoder": 7.777
+          }
+        },
+        "Spring": {
+          "n": 184,
+          "mae": {
+            "Last flow": 72.269,
+            "Analogues": 86.875,
+            "Shared encoder": 83.582
+          }
+        },
+        "Summer": {
+          "n": 184,
+          "mae": {
+            "Last flow": 93.86,
+            "Analogues": 69.862,
+            "Shared encoder": 69.356
+          }
+        },
+        "Fall": {
+          "n": 172,
+          "mae": {
+            "Last flow": 28.263,
+            "Analogues": 23.049,
+            "Shared encoder": 25.187
+          }
+        },
+        "All": {
+          "n": 717,
+          "mae": {
+            "Last flow": 51.4,
+            "Analogues": 47.667,
+            "Shared encoder": 47.21
+          }
+        }
+      },
+      "2026": {
+        "Winter": {
+          "n": 75,
+          "mae": {
+            "Last flow": 12.162,
+            "Analogues": 11.373,
+            "Shared encoder": 11.66
+          }
+        },
+        "Spring": {
+          "n": 92,
+          "mae": {
+            "Last flow": 41.106,
+            "Analogues": 39.493,
+            "Shared encoder": 39.185
+          }
+        },
+        "Summer": {
+          "n": 82,
+          "mae": {
+            "Last flow": 36.45,
+            "Analogues": 29.93,
+            "Shared encoder": 51.079
+          }
+        },
+        "Fall": {
+          "n": 91,
+          "mae": {
+            "Last flow": 37.214,
+            "Analogues": 30.981,
+            "Shared encoder": 34.039
+          }
+        },
+        "All": {
+          "n": 340,
+          "mae": {
+            "Last flow": 32.557,
+            "Analogues": 28.705,
+            "Shared encoder": 34.605
+          }
+        }
+      }
+    },
+    "clear": {
+      "2024": {
+        "Winter": {
+          "n": 177,
+          "mae": {
+            "Last flow": 5.876,
+            "Analogues": 5.135,
+            "Shared encoder": 5.69
+          }
+        },
+        "Spring": {
+          "n": 184,
+          "mae": {
+            "Last flow": 33.259,
+            "Analogues": 29.066,
+            "Shared encoder": 31.308
+          }
+        },
+        "Summer": {
+          "n": 174,
+          "mae": {
+            "Last flow": 73.347,
+            "Analogues": 37.455,
+            "Shared encoder": 42.448
+          }
+        },
+        "Fall": {
+          "n": 171,
+          "mae": {
+            "Last flow": 6.849,
+            "Analogues": 5.607,
+            "Shared encoder": 5.711
+          }
+        },
+        "All": {
+          "n": 706,
+          "mae": {
+            "Last flow": 29.877,
+            "Analogues": 19.452,
+            "Shared encoder": 21.431
+          }
+        }
+      },
+      "2026": {
+        "Winter": {
+          "n": 61,
+          "mae": {
+            "Last flow": 9.26,
+            "Analogues": 8.065,
+            "Shared encoder": 9.122
+          }
+        },
+        "Spring": {
+          "n": 92,
+          "mae": {
+            "Last flow": 16.768,
+            "Analogues": 18.973,
+            "Shared encoder": 15.083
+          }
+        },
+        "Summer": {
+          "n": 92,
+          "mae": {
+            "Last flow": 18.113,
+            "Analogues": 15.438,
+            "Shared encoder": 21.614
+          }
+        },
+        "Fall": {
+          "n": 91,
+          "mae": {
+            "Last flow": 5.519,
+            "Analogues": 4.609,
+            "Shared encoder": 4.846
+          }
+        },
+        "All": {
+          "n": 336,
+          "mae": {
+            "Last flow": 12.727,
+            "Analogues": 12.135,
+            "Shared encoder": 13.017
+          }
+        }
+      }
+    }
+  }
+}, embedded={"version":"1.2","sites":{"poudre":{"latest":{"version":"1.2","sha256":"3d17d0ff606dcafa40e2a66109cdbc45e68bcee81ce5ca0b0d0325155534ab75","source":"e8aaba730d542231cca6bd60667b7e4c85928971","site":"poudre","dates":["2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06"],"utc":"2027-01-01T11:20:33+00:00","issue":"2027-01-01","snapshot":"fae0b26d8c7502e332bc478e2699453576a5428122be3d527a8645334a394923","revision":"78ac543fae0bd7fb9bd731dcafb8e0c1d57a97e6","predictions":{"Masked":[24.521,24.028,24.114,23.796,23.527],"With NWS":[25.271,25.296,25.156,24.839,24.496],"Analogue + NWS":[23.337,21.861,22.182,21.545,21.783],"Last flow":[24.6,24.6,24.6,24.6,24.6]}},"runs":1,"pairs":0,"dates":0,"mae":{},"trend":[]},"clear":{"latest":{"version":"1.2","sha256":"3d17d0ff606dcafa40e2a66109cdbc45e68bcee81ce5ca0b0d0325155534ab75","source":"e8aaba730d542231cca6bd60667b7e4c85928971","site":"clear","dates":["2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06"],"utc":"2027-01-01T11:20:33+00:00","issue":"2027-01-01","snapshot":"c5e85726a835f86ba7fd4626a5f4acf36f921ef3cb1181d1eecb2a4ad4cf5053","revision":"78ac543fae0bd7fb9bd731dcafb8e0c1d57a97e6","predictions":{"Masked":[34.048,33.507,33.594,33.281,33.046],"With NWS":[34.363,34.126,33.886,33.783,33.493],"Analogue + NWS":[32.191,33.376,32.817,32.109,31.932],"Last flow":[33.8,33.8,33.8,33.8,33.8]}},"runs":1,"pairs":0,"dates":0,"mae":{},"trend":[]}},"missing":[]}
+let trial=embedded, trialLabel='Saved issue', period='2026'
+function modelLinks(tab){
+ return '<div class="experiments"><a href="#seasons" '+(tab==='seasons'?'aria-current="page"':'')+'>Two rivers · Five days</a><a href="#models" '+(tab==='models'?'aria-current="page"':'')+'>Poudre · Seven days</a></div>'
+}
+function seasons(){
+ const site=trial.sites[basin], study=registry.results[basin][period], keys=['Last flow','Analogues','Shared encoder'],
+ colors=['#788783','#006e78','#b24e24'], seasonNames=['Winter','Spring','Summer','Fall'],
+ maximum=Math.max(...seasonNames.flatMap(s=>Object.values(study[s].mae)))
+ const bars=seasonNames.map(s=>{
+   const data=study[s],min=Math.min(...Object.values(data.mae))
+   return '<div class="compare"><strong>'+s+'<small>'+data.n+' issues</small></strong>'+keys.map((k,i)=>
+   '<div title="'+k+'"><i style="background:'+colors[i]+';width:'+100*data.mae[k]/maximum+'%"></i></div><span class="'+(data.mae[k]===min?'best':'')+'"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)">'+k+' </span>'+fmt(data.mae[k])+'</span>').join('')+'</div>'
+ }).join('')
+ const total=study.All.mae, winner=keys.reduce((a,b)=>total[a]<total[b]?a:b)
+ const issue=site?.latest
+ if(issue)siteStatus(issue,trialLabel,false)
+ else $('status').textContent='Forecast withheld'
+ const pair=site?`<p class="note">Issued ${date(issue.issue,true)} · ${regionLabels[basin][1]} · ft³/s</p>
+ ${table(['Day','No outlook','With NWS'],issue.dates.map((t,i)=>[date(t),fmt(issue.predictions.Masked[i]),fmt(issue.predictions['With NWS'][i])]))}
+ <p class="note fine">Both runs use the same weights. Only the second receives forecast temperature and precipitation.</p>
+ <hr class="split"><h3>Observed performance</h3>
+ ${site.pairs?table(['Model','MAE (ft³/s)'],Object.entries(site.mae).map(([k,v])=>[esc(k),fmt(v)])):'<p>Waiting for gauge readings. Only outcomes shared by all four predictions count.</p>'}
+ ${row('Scored pairs',site.pairs)}${row('Distinct target dates',site.dates)}
+ ${site.trend.length?table(['14 days ending','NWS model','Last flow'],site.trend.map(v=>[date(v.end),fmt(v.error),fmt(v.baseline)]))+'<p class="note">Day-one MAE in ft³/s. A warning triggers when the latest block exceeds last-flow error by more than 10%.</p>':'<p class="note fine">The day-one error comparison opens after 28 consecutive observed days. It compares the latest two weeks with the preceding two.</p>'}`:'<p class="callout">No valid issue available for this river. Check the latest pipeline run.</p>'
+ $('main').innerHTML=modelLinks('seasons')+`<div class="bench"><section>
+ ${head('Historical test · Five-day forecasts','Where does the model struggle?')}
+ <div class="controls">${pick('siteChoice','River',Object.entries(regionLabels).map(([k,v])=>[k,v[0]]),basin)}${pick('yearChoice','Period',[['2024','2024–25'],['2026','2026']],period)}</div>
+ <p>Mean absolute error in ft³/s. Shorter bars indicate smaller errors. The shared Transformer gets no forecast weather in this test.</p>
+ <div class="key">${keys.map((v,i)=>key(colors[i],v,'square')).join('')}</div>
+ ${bars}
+ <div class="summaryBox"><div class="label">Across ${study.All.n} matched issues</div>${winner} had the lowest error at <strong>${fmt(total[winner])} ft³/s</strong>. The shared encoder averaged ${fmt(total['Shared encoder'])} ft³/s.</div>
+ <p class="note fine">Season follows the first target date. Each issue includes five consecutive targets. Missing inputs exclude a window for every model. The 2026 record ends in December.</p>
+ <details class="fine"><summary>Training and evaluation</summary><p class="fine">One encoder learned from ${registry.examples.toLocaleString('en-US')} examples across both rivers through 2022. During training, historical weather served as a proxy and half the outlooks were randomly hidden. Only newly issued predictions test real forecast weather. The historical test overlaps earlier research periods.</p></details>
+ </section><aside><div class="label">Daily trial · Transformer v1.2</div><h3>Same model, two forecasts</h3>${pair}
+ <div class="actions"><a href="${repo}/tree/headwaters-data/shadow/1.2/${basin}">Issue archive ↗</a><a href="${repo}/blob/main/headwaters/registry.json">Model record ↗</a></div>
+ </aside></div>`
+ $('siteChoice').onchange=e=>{basin=e.target.value;seasons();$('siteChoice').focus({preventScroll:true})}
+ $('yearChoice').onchange=e=>{period=e.target.value;seasons();$('yearChoice').focus({preventScroll:true})}
+}
+if(location.protocol.startsWith('http'))fetch(raw+'shadow/1.2/latest.json',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+ .then(r=>{if(!r.ok)throw Error('Trial unavailable');return r.json()})
+ .then(v=>{
+   if(v.version!==registry.version||!v.sites||Object.values(v.sites).some(b=>b.latest.sha256!==registry.sha256)) throw Error('Version mismatch')
+   trial=v;trialLabel='Latest issue';if(location.hash==='#seasons')seasons()
+ }).catch(()=>{trial=embedded;trialLabel='Refresh failed · saved';if(location.hash==='#seasons')seasons()})
+
 function draw(){
- const views={watersheds,river,snow,models,record,system}, k=location.hash.slice(1), tab=Object.hasOwn(views,k)?k:'watersheds'
- document.querySelectorAll('.tabs a').forEach(a=>a.hash==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+ const views={watersheds,seasons,river,snow,models,record,system}, k=location.hash.slice(1), tab=Object.hasOwn(views,k)?k:'watersheds'
+ document.querySelectorAll('.tabs a').forEach(a=>(a.hash==='#'+tab||(tab==='seasons'&&a.hash==='#models'))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
  // Grant the next scheduled run until 17:00 UTC, including across UTC midnight.
  const stale=Date.now() >= Date.parse(d.current.issue+'T17:00:00Z')+86400000
  $('status').textContent=(stale?'Stale issue':source)+' · '+date(d.current.issue,true)+(d.warnings.length?' · Review system':'')
  $('status').classList.toggle('alert',stale||d.warnings.length>0||source.includes('failed'))
  views[tab]()
+ if(tab==='models') $('main').insertAdjacentHTML('afterbegin',modelLinks('models'))
 }
 addEventListener('hashchange',draw)
 addEventListener('resize',()=>{if($('chart'))plot(location.hash==='#snow')})
