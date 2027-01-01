@@ -1,0 +1,188 @@
+{
+  "version": "1.2",
+  "stage": "shadow",
+  "sha256": "3d17d0ff606dcafa40e2a66109cdbc45e68bcee81ce5ca0b0d0325155534ab75",
+  "trainThrough": "2022-12-31",
+  "examples": 9205,
+  "torch": "2.9.1+cpu",
+  "sites": [
+    "poudre",
+    "clear"
+  ],
+  "horizon": 5,
+  "evaluation": "Outlook masked. Same issue dates per site and period.",
+  "results": {
+    "poudre": {
+      "2024": {
+        "Winter": {
+          "n": 177,
+          "mae": {
+            "Last flow": 8.052,
+            "Analogues": 7.76,
+            "Shared encoder": 7.777
+          }
+        },
+        "Spring": {
+          "n": 184,
+          "mae": {
+            "Last flow": 72.269,
+            "Analogues": 86.875,
+            "Shared encoder": 83.582
+          }
+        },
+        "Summer": {
+          "n": 184,
+          "mae": {
+            "Last flow": 93.86,
+            "Analogues": 69.862,
+            "Shared encoder": 69.356
+          }
+        },
+        "Fall": {
+          "n": 172,
+          "mae": {
+            "Last flow": 28.263,
+            "Analogues": 23.049,
+            "Shared encoder": 25.187
+          }
+        },
+        "All": {
+          "n": 717,
+          "mae": {
+            "Last flow": 51.4,
+            "Analogues": 47.667,
+            "Shared encoder": 47.21
+          }
+        }
+      },
+      "2026": {
+        "Winter": {
+          "n": 75,
+          "mae": {
+            "Last flow": 12.162,
+            "Analogues": 11.373,
+            "Shared encoder": 11.66
+          }
+        },
+        "Spring": {
+          "n": 92,
+          "mae": {
+            "Last flow": 41.106,
+            "Analogues": 39.493,
+            "Shared encoder": 39.185
+          }
+        },
+        "Summer": {
+          "n": 82,
+          "mae": {
+            "Last flow": 36.45,
+            "Analogues": 29.93,
+            "Shared encoder": 51.079
+          }
+        },
+        "Fall": {
+          "n": 91,
+          "mae": {
+            "Last flow": 37.214,
+            "Analogues": 30.981,
+            "Shared encoder": 34.039
+          }
+        },
+        "All": {
+          "n": 340,
+          "mae": {
+            "Last flow": 32.557,
+            "Analogues": 28.705,
+            "Shared encoder": 34.605
+          }
+        }
+      }
+    },
+    "clear": {
+      "2024": {
+        "Winter": {
+          "n": 177,
+          "mae": {
+            "Last flow": 5.876,
+            "Analogues": 5.135,
+            "Shared encoder": 5.69
+          }
+        },
+        "Spring": {
+          "n": 184,
+          "mae": {
+            "Last flow": 33.259,
+            "Analogues": 29.066,
+            "Shared encoder": 31.308
+          }
+        },
+        "Summer": {
+          "n": 174,
+          "mae": {
+            "Last flow": 73.347,
+            "Analogues": 37.455,
+            "Shared encoder": 42.448
+          }
+        },
+        "Fall": {
+          "n": 171,
+          "mae": {
+            "Last flow": 6.849,
+            "Analogues": 5.607,
+            "Shared encoder": 5.711
+          }
+        },
+        "All": {
+          "n": 706,
+          "mae": {
+            "Last flow": 29.877,
+            "Analogues": 19.452,
+            "Shared encoder": 21.431
+          }
+        }
+      },
+      "2026": {
+        "Winter": {
+          "n": 61,
+          "mae": {
+            "Last flow": 9.26,
+            "Analogues": 8.065,
+            "Shared encoder": 9.122
+          }
+        },
+        "Spring": {
+          "n": 92,
+          "mae": {
+            "Last flow": 16.768,
+            "Analogues": 18.973,
+            "Shared encoder": 15.083
+          }
+        },
+        "Summer": {
+          "n": 92,
+          "mae": {
+            "Last flow": 18.113,
+            "Analogues": 15.438,
+            "Shared encoder": 21.614
+          }
+        },
+        "Fall": {
+          "n": 91,
+          "mae": {
+            "Last flow": 5.519,
+            "Analogues": 4.609,
+            "Shared encoder": 4.846
+          }
+        },
+        "All": {
+          "n": 336,
+          "mae": {
+            "Last flow": 12.727,
+            "Analogues": 12.135,
+            "Shared encoder": 13.017
+          }
+        }
+      }
+    }
+  }
+}

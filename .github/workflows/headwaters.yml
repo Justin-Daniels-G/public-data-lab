@@ -49,6 +49,11 @@ jobs:
         id: regional
         continue-on-error: true
         run: python headwaters/regional.py "$RUNNER_TEMP/forecast/regional"
+      - name: Compare paired weather encoders
+        id: shadow
+        if: steps.regional.outcome == 'success'
+        continue-on-error: true
+        run: python headwaters/shadow.py "$RUNNER_TEMP/forecast"
       - name: Publish dated records
         run: |
           cd "$RUNNER_TEMP/forecast"
@@ -61,6 +66,9 @@ jobs:
           if [[ "${{ steps.regional.outcome }}" == success ]]; then
             git add -- regional
           fi
+          if [[ "${{ steps.shadow.outcome }}" == success ]]; then
+            git add -- shadow
+          fi
           if ! git diff --cached --quiet; then
             git commit -m "Update Front Range forecasts for $(TZ=America/Denver date +%F)"
             git push origin HEAD:refs/heads/headwaters-data
@@ -70,3 +78,5 @@ jobs:
           test "${{ steps.original.outcome }}" = success
           test "${{ steps.regional.outcome }}" = success
           python -c 'import json,sys; sys.exit(bool(json.load(open(sys.argv[1]))["withheld"]))' "$RUNNER_TEMP/forecast/regional/latest.json"
+          test "${{ steps.shadow.outcome }}" = success
+          python -c 'import json,sys; sys.exit(bool(json.load(open(sys.argv[1]))["missing"]))' "$RUNNER_TEMP/forecast/shadow/1.2/latest.json"
