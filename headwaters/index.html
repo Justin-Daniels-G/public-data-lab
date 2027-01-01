@@ -73,6 +73,14 @@ body:has(.atlas) .drawing{width:min(57%,810px)}
 .hydro .riverpick{gap:3px}.hydro .riverpick button{white-space:nowrap;font-size:clamp(12px,1.1vw,16px)}
 @media(max-width:760px){.runstory{display:none}.hydro .riverpick{gap:8px;flex-wrap:wrap}.hydro .riverpick button{flex:auto}.hydro .wxrow b{font-size:13px}}
 @media(min-width:761px) and (max-width:960px){.hydro .wxrow b{font-size:15px}.runstory b{font-size:26px}}
+#trial15{background:#edf3ee;padding:clamp(14px,3vw,38px);margin-top:32px;border-top:3px solid #006e78}
+#trial15 .pairedGrid>div{min-width:0}
+.pair15{display:grid;grid-template-columns:49px auto;align-items:center;font-size:13px;margin:10px 0;font-variant-numeric:tabular-nums}
+.pair15>div>div{display:flex;align-items:center;margin-right:54px;height:16px}
+.pair15 i{background:#006e78;height:8px;flex:none}
+.pair15 div+div i{background:#b44d1f}
+.pair15 b{margin-left:7px;font-size:12px}
+.pairedGrid{display:grid;grid-template-columns:1fr 1.05fr;gap:5%}#trial15 select{margin:6px 0 14px}@media(max-width:950px){.pairedGrid{grid-template-columns:100%;gap:28px}}
 </style>
 <header>
 <div class="drawing"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
@@ -3164,6 +3172,33 @@ function forecastBand(c){
  '<path stroke="#006e78" stroke-width="1.8" stroke-dasharray="5 4" d="M'+x(horizon)+' 6V211"/>'+
  line(other,'#b44d1f')+line(series.flow,'#006e78')+'</svg>'
 }
+const back15={"poudre":{"2024":{"n":713,"trees":{"mae":46.0257,"leads":[39.1276,42.2829,46.525,49.3308,52.8624]},"shared":{"mae":46.6904,"leads":[38.873,44.2001,48.0309,51.0837,51.2641]}},"2026":{"n":332,"trees":{"mae":28.4266,"leads":[25.0389,27.9815,29.4404,29.0893,30.5828]},"shared":{"mae":30.3811,"leads":[25.518,27.8469,31.2205,33.0653,34.2548]}}},"clear":{"2024":{"n":698,"trees":{"mae":18.7834,"leads":[14.9099,17.0208,19.3047,21.0156,21.6662]},"shared":{"mae":18.9541,"leads":[14.9255,17.4117,19.5283,21.1711,21.7337]}},"2026":{"n":336,"trees":{"mae":10.9587,"leads":[8.9631,10.0346,10.9049,11.8452,13.0457]},"shared":{"mae":13.6418,"leads":[10.4207,12.2251,14.0355,15.0299,16.4978]}}},"eagle":{"2024":{"n":685,"trees":{"mae":81.5517,"leads":[68.9861,76.3453,83.8227,87.8349,90.7697]},"shared":{"mae":84.5875,"leads":[68.2452,78.8906,85.488,92.8412,97.4725]}},"2026":{"n":345,"trees":{"mae":33.5142,"leads":[26.0005,31.1155,34.8539,37.3871,38.2142]},"shared":{"mae":30.8236,"leads":[25.0207,29.135,32.2943,33.379,34.2892]}}},"roaring":{"2024":{"n":713,"trees":{"mae":121.3612,"leads":[100.1431,112.9274,120.6017,133.2472,139.8866]},"shared":{"mae":121.9257,"leads":[96.2325,110.9141,124.8519,134.6439,142.986]}},"2026":{"n":346,"trees":{"mae":89.9272,"leads":[68.9781,83.4476,90.5652,98.3899,108.2549]},"shared":{"mae":83.6905,"leads":[68.5751,78.5667,85.9072,89.6929,95.7103]}}}}
+let pairedFeed15={"version":"1.5","sites":{"poudre":{"current":{"site":"poudre","issue":"2027-01-01","cutoff":"2026-12-30","dates":["2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06"],"utc":"2027-01-01T11:56:47+00:00","snapshot":"fae0b26d8c7502e332bc478e2699453576a5428122be3d527a8645334a394923","weights":"7c118ffd1b8735cdd47771a82b966c0f9e95b629b84a4913a7ca37bc4e4c133e","revision":"1450afd7a96a6985e909ba3cb2980cb907a0c40c","runoffVersion":"1.4","trees":[23.961,24.197,23.61,23.75,24.033],"shared":[23.879,23.871,23.653,23.722,23.485]},"pairs":0,"mae":null},"clear":{"current":{"site":"clear","issue":"2027-01-01","cutoff":"2026-12-30","dates":["2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06"],"utc":"2027-01-01T11:56:47+00:00","snapshot":"c5e85726a835f86ba7fd4626a5f4acf36f921ef3cb1181d1eecb2a4ad4cf5053","weights":"7c118ffd1b8735cdd47771a82b966c0f9e95b629b84a4913a7ca37bc4e4c133e","revision":"1450afd7a96a6985e909ba3cb2980cb907a0c40c","runoffVersion":"1.4","trees":[31.762,30.881,30.403,29.367,29.339],"shared":[30.483,30.079,29.706,29.711,29.071]},"pairs":0,"mae":null},"eagle":{"current":{"site":"eagle","issue":"2027-01-01","cutoff":"2026-12-30","dates":["2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06"],"utc":"2027-01-01T11:56:47+00:00","snapshot":"621526f142cbd7b859dbcf21d1994a58a9899a08961a2c8225d169beed859bd7","weights":"7c118ffd1b8735cdd47771a82b966c0f9e95b629b84a4913a7ca37bc4e4c133e","revision":"1450afd7a96a6985e909ba3cb2980cb907a0c40c","runoffVersion":"1.4","trees":[107.431,108.248,107.799,106.658,106.468],"shared":[105.472,105.512,105.858,106.556,105.117]},"pairs":0,"mae":null},"roaring":{"current":{"site":"roaring","issue":"2027-01-01","cutoff":"2026-12-30","dates":["2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06"],"utc":"2027-01-01T11:56:47+00:00","snapshot":"c755d1d6e3960ff8a6af924647e99ec13d1fd6b3e523ef0bc03e4387cc7c0f8d","weights":"7c118ffd1b8735cdd47771a82b966c0f9e95b629b84a4913a7ca37bc4e4c133e","revision":"1450afd7a96a6985e909ba3cb2980cb907a0c40c","runoffVersion":"1.4","trees":[367.634,368.287,369.354,361.497,362.397],"shared":[377.466,371.635,367.082,367.477,364.198]},"pairs":0,"mae":null}},"missing":[]},pairedPeriod15='2026',pairedLabel15='Saved issue'
+function pairedPanel15(){
+ const row=back15[chosen][pairedPeriod15],site=pairedFeed15.sites[chosen],c=site?.current
+ const delta=100*(row.shared.mae/row.trees.mae-1)
+ const max=Math.max(...row.trees.leads,...row.shared.leads)
+ const bars=row.shared.leads.map((v,i)=>`<div class="pair15"><span>Day ${i+1}</span><div>${[row.trees.leads[i],v].map(t=>`<div><i style="width:${t*100/max}%"></i><b>${t.toFixed(2)}</b></div>`).join('')}</div></div>`).join('')
+ return `<section id="trial15"><div class="pairedGrid"><div>
+ <div class="label">Four rivers · One Transformer</div>
+ <h3>Does learning across rivers help at ${gauges[chosen][1]}?</h3>
+ <p>One neural network learns from all four gauges. Each tree model learns from a single gauge. Both use readings available two days before issue.</p>
+ ${pick('pairedPeriod15','Historical period',[['2024','2024–25'],['2026','2026']],pairedPeriod15)}
+ <p>Across ${row.n} matched five-day forecasts, the Transformer’s mean absolute error was <strong>${Math.abs(delta).toFixed(1)}% ${delta<0?'lower':'higher'}</strong> than the trees’ (${row.shared.mae.toFixed(2)} vs ${row.trees.mae.toFixed(2)} ft³/s).</p>
+ <div class="key">${key('#006e78','Boosted trees')}${key('#b44d1f','Shared Transformer')}</div>
+ ${bars}<p class="note">Historical error by lead · ft³/s · shorter bars are better. Different models and training pools mean we cannot isolate the effect of sharing data.</p></div>
+ <div><div class="label">Daily comparison · ${gauges[chosen][0]}</div><h3>Forecasts issued together</h3>
+ ${c?`<p>${pairedLabel15} · ${date(c.issue,true)} · flow in ft³/s</p>${table(['Target','Trees','Transformer'],c.dates.map((d,i)=>[date(d),fmt(c.trees[i]),fmt(c.shared[i])]))}
+ <div class="callout">${site.pairs?'Mean absolute error across '+site.pairs+' matched predictions · Trees '+fmt(site.mae[0])+' · Transformer '+fmt(site.mae[1])+' ft³/s':'Waiting for gauge readings to score the first paired forecasts.'}</div>`:'<p>Paired forecast unavailable for this gauge.</p>'}
+ <p class="note">The trees remain the default. The Transformer beat them at two gauges in 2026 and none in 2024–25. The daily comparison uses the same target dates and first recorded observations for both models.</p>
+ <div class="actions"><a href="${repo}/tree/headwaters-data/pooled/1.5/${chosen}/issues">Daily records ↗</a><a href="${repo}/blob/main/headwaters/pooled.py">Training code ↗</a></div></div></div></section>`
+}
+if(location.protocol.startsWith('http'))fetch(raw+'pooled/1.5/latest.json',{cache:'no-store',signal:AbortSignal.timeout(18000)})
+ .then(r=>r.json()).then(v=>{
+ if(v.version!=='1.5'||!v.sites||Object.values(v.sites).some(s=>s.current.dates.length!==5||!s.current.shared?.every(Number.isFinite)||!s.current.trees?.every(Number.isFinite)))throw Error('Invalid comparison')
+ pairedFeed15=v;pairedLabel15='Archive issue';if($('rmap'))runoff()
+ }).catch(()=>{})
+
 function runoff(){
  const [name,town,station,site,sntl]=gauges[chosen]
  const data=runs.sites[chosen],c=data?.current
@@ -3186,10 +3221,10 @@ function runoff(){
  <div class="actions"><a href="https://waterdata.usgs.gov/monitoring-location/USGS-${site}/">${town} gauge ↗</a><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=${sntl}">${station} snow station ↗</a></div>
  <div class="runstory"><div class="label">2026 backtest · ${town}</div><b>${fmt(sampleAnnual().Standard.mae)} → ${fmt(sampleAnnual()['Boosted trees'].mae)} ft³/s</b><div>Mean absolute error fell ${fmt(100*(1-sampleAnnual()['Boosted trees'].mae/sampleAnnual().Standard.mae))}% with boosted trees compared with Standard.</div></div>
  </div><section>
- <div class="line"><div class="label">Colorado · Runoff study</div><a class="cta" href="#seasons">Transformer results →</a></div>
+ <div class="line"><div class="label">Colorado · Runoff study</div><a class="cta" href="#seasons">Weather study →</a></div>
  <div class="riverpick">${['Poudre','Clear Creek','Eagle','Roaring Fork'].map((v,i)=>'<button data-river="'+Object.keys(gauges)[i]+'" aria-pressed="'+(Object.keys(gauges)[i]===chosen)+'">'+v+'</button>').join('')}</div>
  <h2>${name}</h2>${forecast}</section></div>
- <hr class="split"><div class="meltCompare"><section>
+ ${pairedPanel15()}<hr class="split"><div class="meltCompare"><section>
  <div class="label">Historical test · ${town}</div><h3>Which method had less error?</h3>
  <p>Standard and Snow-aware each use 40 similar days. Boosted trees learn how flow changes over time. Blend averages the trees and Standard. All four models see the same historical dates.</p>
  <div class="fine">${pick('meltPeriod','Study period',[['2024','2024–25'],['2026','2026']],era)}${pick('meltSeason','Season',['All','Winter','Spring','Summer','Fall'].map(s=>[s,s==='All'?'All seasons':s]),segment)}</div>
@@ -3213,6 +3248,7 @@ function runoff(){
  }
  change('[data-river]',b=>chosen=b.dataset.river)
  change('[data-lead]',b=>horizon=+b.dataset.lead)
+ change('#pairedPeriod15',b=>pairedPeriod15=b.value)
  change('#methodChoice',b=>variant=b.value)
  change('#meltPeriod',b=>era=b.value)
  change('#meltSeason',b=>segment=b.value)

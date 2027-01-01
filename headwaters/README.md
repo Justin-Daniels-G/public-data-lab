@@ -2,6 +2,23 @@
 
 [Explore four watersheds](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Daily runs](https://github.com/Justin-Daniels-G/public-data-lab/actions/workflows/headwaters.yml) · [Regional archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/regional)
 
+## Does one Transformer work across four rivers?
+
+[Compare by forecast day](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#runoff) · [Paired issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/pooled/1.5) · [Backtest](pooled.json)
+
+One shared Transformer beat local boosted trees on the Eagle and Roaring Fork in 2026. Both gains held at all five leads. The trees won on all four rivers in 2024–25, so they remain the default. The table shows mean absolute error in ft³/s across overlapping five-day windows. Lower is better.
+
+| River | 2024–25 trees | Transformer | 2026 trees | Transformer |
+|---|---:|---:|---:|---:|
+| Poudre | **46.03** | 46.69 | **28.43** | 30.38 |
+| Clear Creek | **18.78** | 18.95 | **10.96** | 13.64 |
+| Eagle | **81.55** | 84.59 | 33.51 | **30.82** |
+| Roaring Fork | **121.36** | 121.93 | 89.93 | **83.69** |
+
+The [training script](pooled.py) pools 18,442 windows ending by December 2022. Each example contains one gauge’s trailing features at seven offsets from 28 days ago through the observation cutoff. The encoder masks incomplete older snapshots, adds learned gauge and position embeddings and uses four attention heads to predict five changes in log flow. It never needs another river’s readings at inference. The two methods differ in architecture, input history and training pool. These retrospective results cannot isolate the effect of pooling.
+
+Run `python pooled.py` here after installing the pinned requirements to rebuild the weights and report offline. Run `python -m unittest discover` to check the evaluation dates, scores and input cutoffs. The [daily job](pooled_daily.py) uses frozen weights and checks the gauge, dates and input hash against each issued tree forecast. It saves both point forecasts with the model hash, then scores matched leads against the first recorded observations. Missing or mismatched inputs withhold that pair. The interval study runs independently.
+
 ## Can boosted trees beat the nearest neighbors?
 
 [Explore the four rivers](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#runoff) · [Results by season](runoff.json) · [Daily forecasts](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/runoff/1.4)
@@ -115,6 +132,7 @@ Run `python regional.py` for the frozen comparison and `python regional.py ../bu
 | Jan 1, 2027 | 1.2 | Shared Transformer with paired weather inputs and seasonal evaluation | [First model issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/330b17f69f10455be8243aa8ed0868fbc0946203/shadow/1.2) |
 | Jan 1, 2027 | 1.3 | Three-river snow depletion trial and interval scoring | [First intervals](https://github.com/Justin-Daniels-G/public-data-lab/tree/01e637f869f72f91c43c96e9ac64a3bf0b08b3a6/runoff/1.3) |
 | Jan 1, 2027 | 1.4 | Roaring Fork, boosted trees and adaptive ranges | [First four-river forecasts](https://github.com/Justin-Daniels-G/public-data-lab/tree/71e5d3f285e23493610c0bab4e4a80a1ddd03b20/runoff/1.4) |
+| Jan 1, 2027 | 1.5 | Shared four-river Transformer versus local boosted trees | [First paired issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/88ba331f3d7f841afcaeff81011a2cf17639caa5/pooled/1.5) |
 
 ## Seven-day study · Cache la Poudre River
 
