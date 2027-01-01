@@ -43,15 +43,16 @@ class Shared(nn.Module):
         self.register_buffer("center", torch.zeros(13))
         self.register_buffer("scale", torch.ones(13))
 
-    def forward(self, z, g):
+    def encode(self, z, g):
         valid = z[:, :, 13:]
         a = torch.cat(
             [((z[:, :, :13] - self.center) / self.scale).clamp(-6, 6) * valid, valid], 2
         )
         h = self.project(a) + self.site(g)[:, None, :] * 0.15 + self.position
-        return self.output(
-            self.encoder(h, src_key_padding_mask=valid[:, :, 0] == 0)[:, -1]
-        )
+        return self.encoder(h, src_key_padding_mask=valid[:, :, 0] == 0)[:, -1]
+
+    def forward(self, z, g):
+        return self.output(self.encode(z, g))
 
 
 def batch(x, ids, site):

@@ -63,6 +63,11 @@ jobs:
         if: steps.intervals.outcome == 'success'
         continue-on-error: true
         run: python headwaters/pooled_daily.py "$RUNNER_TEMP/forecast"
+      - name: Compare cross-attention weather forecasts
+        id: weather
+        if: steps.pooled.outcome == 'success'
+        continue-on-error: true
+        run: python headwaters/weather_daily.py "$RUNNER_TEMP/forecast"
       - name: Publish dated records
         run: |
           cd "$RUNNER_TEMP/forecast"
@@ -84,6 +89,9 @@ jobs:
           if [[ "${{ steps.pooled.outcome }}" == success ]]; then
             git add -- pooled
           fi
+          if [[ "${{ steps.weather.outcome }}" == success ]]; then
+            git add -- weather
+          fi
           if ! git diff --cached --quiet; then
             git commit -m "Update Colorado forecasts for $(TZ=America/Denver date +%F)"
             git push origin HEAD:refs/heads/headwaters-data
@@ -99,3 +107,5 @@ jobs:
           python -c 'import json,sys; sys.exit(bool(json.load(open(sys.argv[1]))["missing"]))' "$RUNNER_TEMP/forecast/runoff/1.4/latest.json"
           test "${{ steps.pooled.outcome }}" = success
           python -c 'import json,sys; sys.exit(bool(json.load(open(sys.argv[1]))["missing"]))' "$RUNNER_TEMP/forecast/pooled/1.5/latest.json"
+          test "${{ steps.weather.outcome }}" = success
+          python -c 'import json,sys; sys.exit(bool(json.load(open(sys.argv[1]))["missing"]))' "$RUNNER_TEMP/forecast/weather/1.6/latest.json"
