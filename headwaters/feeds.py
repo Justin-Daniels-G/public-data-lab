@@ -28,10 +28,14 @@ def get(url, **params):
             time.sleep(pause)
 
 
-def download(end, gauge=GAUGE, station=SNOTEL):
-    flow = get("https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items",
+def flow_feed(end, gauge, start=START):
+    return get("https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items",
                monitoring_location_id=gauge, parameter_code="00060", statistic_id="00003",
-               datetime=f"{START}/{end}", limit=10000, f="json")
+               datetime=f"{start}/{end}", limit=10000, f="json")
+
+
+def download(end, gauge=GAUGE, station=SNOTEL):
+    flow = flow_feed(end, gauge)
     snow = get("https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data",
                stationTriplets=station, elements="WTEQ,PREC,TAVG", duration="DAILY",
                beginDate=START, endDate=end)
@@ -50,10 +54,10 @@ def add(series, day, value, low, high):
         series[day] = float(value)
 
 
-def join(flow, snow, end, gauge=GAUGE, station=SNOTEL):
+def readings(flow, gauge):
     if any(link["rel"] == "next" for link in flow["links"]):
         raise ValueError("Incomplete USGS response")
-    river, status, weather = {}, {}, {}
+    river, status = {}, {}
     for f in flow["features"]:
         p = f["properties"]
         if (p["monitoring_location_id"], p["parameter_code"], p["statistic_id"],
@@ -62,6 +66,12 @@ def join(flow, snow, end, gauge=GAUGE, station=SNOTEL):
         day = p["time"]
         add(river, day, p["value"], 0, 100000)
         status[day] = p["approval_status"]
+    return river, status
+
+
+def join(flow, snow, end, gauge=GAUGE, station=SNOTEL):
+    river, status = readings(flow, gauge)
+    weather = {}
     bounds = {"WTEQ": ("in", 0, 150), "TAVG": ("degF", -80, 120), "PREC": ("in", 0, 200)}
     if len(snow) != 1 or snow[0]["stationTriplet"] != station:
         raise ValueError("Unexpected SNOTEL site")

@@ -11,7 +11,9 @@ from melt import adaptive, retrace
 from daily import read, write
 from feeds import csv_text, download, DAY, read_csv
 from melt import VERSION, SITES, NAMES, Library, archive, features, bounds, season
-from regional import ROOT, MT, DAYS
+from regional import ROOT, MT, DAYS, BASINS
+from feeds import flow_feed, readings
+from settlement import SCHEMA, ERRORS, archive_rows, available, check, overdue, preserve_inputs
 
 
 def score(issues, rows, seen):
@@ -71,7 +73,7 @@ def forecast(site, rows, now):
     }
     return dict(
         site=site,
-        version=VERSION,
+        version=VERSION, schema=SCHEMA,
         issue=str(today),
         dates=dates,
         season=s,
@@ -84,6 +86,30 @@ def forecast(site, rows, now):
     )
 
 
+STATIONS = {**{k: v[:2] for k, v in BASINS.items()},
+            "eagle": ("USGS-09070000", "842:CO:SNTL"),
+            "roaring": ("USGS-09085000", "737:CO:SNTL")}
+
+
+def settle(site, records, today, seen, rows):
+    """Use the gauge directly when snow or regional weather inputs are unavailable."""
+    cutoff = today - 2 * DAY
+    due = overdue(records, seen, today)
+    if due:
+        actual = {r[0]: [r[1], r[5]] for r in rows if r[1] is not None}
+        if not rows or rows[-1][0] != str(cutoff):
+            gauge = STATIONS[site][0]
+            try:
+                river, status = readings(flow_feed(cutoff, gauge, due[0]), gauge)
+                actual = {k: [v, status[k]] for k, v in river.items() if v is not None}
+            except ERRORS as exc:
+                print(f"::warning::{site} observations delayed: {exc}")
+                actual = {}
+        for day in due:
+            if day in actual and np.isfinite(actual[day][0]) and actual[day][0] >= 0:
+                seen.setdefault(day, actual[day])
+
+
 def refresh(folder):
     root = folder / "runoff" / VERSION
     today = datetime.now(MT).date()
@@ -91,31 +117,41 @@ def refresh(folder):
     for site in SITES:
         base = root / site
         path = base / "issues" / f"{today}.json"
+        obs = base / "observations.json"
+        records = archive_rows(path.parent, site, today, VERSION)
+        seen = read(obs) if obs.exists() else {}
+        rows = []
         if not path.exists():
             try:
-                if site == "roaring":
-                    rows = download(today - 2 * DAY, "USGS-09085000", "737:CO:SNTL")
-                elif site == "eagle":
-                    rows = download(today - 2 * DAY, "USGS-09070000", "842:CO:SNTL")
-                else:
+                if site in BASINS:
                     rows = read_csv(folder / "regional" / site / "inputs.csv")
+                else:
+                    rows = download(today - 2 * DAY, *STATIONS[site])
+            except ERRORS as exc:
+                print(f"::warning::{site} inputs unavailable: {exc}")
+        # Persist first readings before a new model fit can fail.
+        settle(site, records, today, seen, rows)
+        write(obs, seen)
+        if not path.exists():
+            try:
+                if not rows:
+                    raise ValueError("Missing current station inputs")
                 pred = forecast(site, rows, datetime.now(timezone.utc))
                 if pred["issue"] != str(today):
                     raise ValueError("Issue date rolled over")
-                obs = base / "observations.json"
-                seen = read(obs) if obs.exists() else {}
-                previous = [read(p) for p in sorted((base / "issues").glob("*.json"))]
-                stats = score(previous + [pred], rows, seen)
-            except (OSError, ValueError, TypeError, KeyError, IndexError) as err:
+                check(pred, site, VERSION)
+                preserve_inputs(base, rows, pred)
+                if site not in BASINS:
+                    (base / "inputs.csv").write_text(csv_text(rows))
+                write(path, pred, True)
+                records.append(pred)
+            except ERRORS as exc:
                 missing.append(site)
-                print(f"::warning::{site} issue withheld: {err}")
-                continue
-            write(path, pred, True)
-            write(obs, seen)
-            write(base / "latest.json", dict(current=pred, **stats))
-            if site in ("eagle", "roaring"):
-                (base / "inputs.csv").write_text(csv_text(rows))
-        results[site] = read(base / "latest.json")
+                print(f"::warning::{site} issue withheld: {exc}")
+        if records:
+            stats = score(records, [], available(seen, today))
+            results[site] = dict(current=records[-1], **stats)
+            write(base / "latest.json", results[site])
     write(root / "latest.json", dict(version=VERSION, sites=results, missing=missing))
     print("Interval issues", today, sorted(results), "withheld", missing)
 

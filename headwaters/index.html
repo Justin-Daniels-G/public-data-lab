@@ -299,15 +299,18 @@ function snow(){
  plot(true)
 }
 function models(){
- const r=d.report, m=r.models, names=Object.keys(m)
+ const r={"origins":723,"calibration":357,"models":{"Persistence":{"mae":54.079,"validation":103.389,"coverage":0.7961,"leads":[41.266,47.245,52.261,56.163,58.402,60.294,62.922]},"Ridge":{"mae":44.552,"validation":104.21,"coverage":0.7836,"leads":[36.503,40.816,43.688,45.9,47.626,48.147,49.181]},"Transformer":{"mae":53.105,"validation":100.662,"coverage":0.7696,"leads":[39.841,45.796,51.37,56.278,59.192,59.376,59.881]}}}, m=r.models, names=Object.keys(m)
  $('main').innerHTML=`<div class="layout"><section>${head('Poudre · Seven-day historical test · 2024–25','Which model held up?')}
  <p class="summary">The Transformer had the lowest error in 2023, so it became the reference forecast. Ridge regression did better over the next two years.</p>
  ${table(['Model','2023 MAE','Test MAE','Coverage'],names.map(k=>[esc(k),fmt(m[k].validation),fmt(m[k].mae),fmt(100*m[k].coverage)+'%']))}
  <p class="note fine">Mean absolute error (MAE) in ft³/s. Lower is better. Coverage is the share inside the estimated 80% intervals. The test includes ${r.origins} overlapping seven-day windows.</p>
+ <details class="fine"><summary>Why did the sample change?</summary>
+ <p>For the first two January targets, December 31 readings were still unavailable on the simulated issue date. Applying the two-day reporting delay at both boundaries leaves ${r.calibration} calibration windows and ${r.origins} test windows. The model ranking held.</p>
+ <a href="${repo}/blob/main/studies/calendar.md">Revised comparison ↗</a> · <a href="${repo}/blob/main/headwaters/benchmark.json">Original 725-window test ↗</a></details>
  <h3 class="wide">Error by forecast day</h3>
  <div class="key">${key('#006e78','Ridge')}${key('#cb6335','Transformer')}</div><div id="bars"></div>
  <p class="note">Each pair shows Ridge first and the Transformer second. Both get the same 56 days of observations.</p></section>
- <aside><div class="label">Research notes · v${esc(r.version)}</div><h3 class="fine">Eight weeks in, seven days out</h3>
+ <aside><div class="label">Research notes · Revised calendar</div><h3 class="fine">Eight weeks in, seven days out</h3>
  <p class="fine">I adapted the weekly patch idea from time-series research. An attention layer reads eight weeks of river, snow and weather measurements and predicts seven changes in flow at once.</p>
  <p class="callout">Unlike RiverFormer, this model uses observed discharge and omits future weather forecasts. A storm outside the input window can surprise it.</p>
  <div class="actions"><a href="https://arxiv.org/abs/2611.37214">RiverFormer ↗</a><a href="https://arxiv.org/abs/2211.14730">PatchTST ↗</a></div>
@@ -3255,7 +3258,7 @@ function pairedPanel15(){
  <div class="key">${key('#006e78','Boosted trees')}${key('#b44d1f','Shared Transformer')}</div>
  ${bars}<p class="note">Historical error by lead · ft³/s · shorter bars are better. Different models and training pools mean we cannot isolate the effect of sharing data.</p></div>
  <div><div class="label">Daily comparison · ${gauges[chosen][0]}</div><h3>Forecasts for the same dates</h3>
- ${c?`<p>${pairedLabel15} · ${date(c.issue,true)} · flow in ft³/s</p>${table(['Target','Trees','Transformer'],c.dates.map((d,i)=>[date(d),fmt(c.trees[i]),fmt(c.shared[i])]))}
+ ${c?`<p>${pairedFeed15.missing?.includes(chosen)?'Withheld · last issue':pairedLabel15} · ${date(c.issue,true)} · flow in ft³/s</p>${table(['Target','Trees','Transformer'],c.dates.map((d,i)=>[date(d),fmt(c.trees[i]),fmt(c.shared[i])]))}
  <div class="callout">${site.pairs?'Mean absolute error across '+site.pairs+' matched predictions · Trees '+fmt(site.mae[0])+' · Transformer '+fmt(site.mae[1])+' ft³/s':'Waiting for gauge readings to score the first paired forecasts.'}</div>`:'<p>Paired forecast unavailable for this gauge.</p>'}
  <p class="note">The trees remain the default. The Transformer beat them at two gauges in 2026 and none in 2024–25. The daily comparison uses the same target dates and first recorded observations for both models.</p>
  <div class="actions"><a href="${repo}/tree/headwaters-data/pooled/1.5/${chosen}/issues">Daily records ↗</a><a href="${repo}/blob/main/headwaters/pooled.py">Training code ↗</a></div></div></div></section>`
@@ -3269,7 +3272,7 @@ if(location.protocol.startsWith('http'))fetch(raw+'pooled/1.5/latest.json',{cach
 function runoff(){
  const [name,town,station,site,sntl]=gauges[chosen]
  const data=runs.sites[chosen],c=data?.current
- if(c)siteStatus(c,runStatus,false)
+ if(c)siteStatus(c,runStatus,!!runs.missing?.includes(chosen))
  else {$('status').textContent='Issue withheld · '+town;$('status').classList.add('alert')}
  const sel=c?.models[variant], other=variant==='Standard'?'Boosted trees':'Standard',last=c?.recent.at(-1)
  const sample=runArchive[chosen].runs[era][segment], stats=sample.models[variant], baseline=sample.models.Standard, rival=sample.models[other],fixed=sample.fixedCandidates[variant]
@@ -3390,11 +3393,15 @@ function matrix17(){
  <p class="note">Each column is a forecast day. Deeper teal means a larger reduction in error. Deeper orange means a larger increase. Both models use historical inputs only. The new weather correction is scored separately above.</p></section>`
 }
 
+function issueNotice(s){
+ if(!s?.withheld)return ''
+ return `<p class="callout">No new forecast for ${date(wx16.issue,true)}. ${esc(s.withheld)}. Showing the last issue from ${date(s.current.issue,true)}. Earlier forecasts can still receive scores.</p>`
+}
 function monitor(){
  const s=wx16.sites[basin16],m=s?.monitor,c=s?.current
  const stale=Date.now()>Date.parse(wx16.issue+'T17:00:00Z')+86400000
- $('status').textContent=source16+' · '+date(wx16.issue,true)+(stale?' · Stale':'')
- $('status').classList.toggle('alert',stale||!m||source16.includes('failed'))
+ $('status').textContent=(s?.withheld?'Issue withheld':source16)+' · '+date(wx16.issue,true)+(stale?' · Stale':'')
+ $('status').classList.toggle('alert',stale||!m||!!s?.withheld||source16.includes('failed'))
  const modelRow=(label,n,a)=>[label,n,...(a?a.map(v=>fmt(v)):['—','—','—'])]
  const cols=['Period','Dates','Trees','Shared','Weather']
  const names=['Poudre','Clear Creek','Eagle','Roaring Fork']
@@ -3408,6 +3415,7 @@ function monitor(){
  <h2>How well did the forecasts hold up?</h2>
  <p>At each gauge, three models forecast mean daily flow for the next five days. We compare all three with the same USGS readings as they arrive.</p>
  <div class="rivers18">${rows}</div>
+ ${issueNotice(s)}
  ${m?`<section class="board18">
  <div><div class="label">${gauges[basin16][0]} · ${gauges[basin16][1]}</div>
  <h3>${m.dates?m.dates+' observed '+(m.dates===1?'date':'dates'):'Waiting for observations'}</h3>
@@ -3433,13 +3441,14 @@ function research(){
  const item=strata16[basin16], r=item.runs[period16], net=r.high.contribution+r.other.contribution
  const signed=v=>(v>0?'+':'')+v.toFixed(2)
  const scale=Math.max(.01,...Object.values(r).map(a=>Math.abs(a.contribution)))
- $('status').textContent=source16+' · '+date(wx16.issue,true)
- $('status').classList.toggle('alert',!s||source16.includes('failed')||Date.now()>Date.parse(wx16.issue+'T17:00:00Z')+86400000)
+ $('status').textContent=(s?.withheld?'Issue withheld':source16)+' · '+date(wx16.issue,true)
+ $('status').classList.toggle('alert',!s||!!s?.withheld||source16.includes('failed')||Date.now()>Date.parse(wx16.issue+'T17:00:00Z')+86400000)
  $('main').innerHTML=`<article class="wx16">
  <div class="line"><div class="label">Applied research &nbsp; / &nbsp; Study 1.6</div>
  ${pick('gauge16','Study river',Object.entries(gauges).map(([k,v])=>[k,v[0]]),basin16)}</div>
  <h2>Does weather improve the forecast?</h2>
  <p>At ${gauges[basin16][1]}, we issue the same five-day forecast twice. One keeps the river model unchanged. The other adjusts it using the National Weather Service outlook near ${gauges[basin16][2]}.</p>
+ ${issueNotice(s)}
  ${c?riverPlot17(c):''}<div class="lab16">
  <div><div class="label">01 &nbsp; / &nbsp; Paper</div><h3><a href="https://arxiv.org/abs/2402.19072">TimeXer ↗</a></h3>
  <p>How much weight should an outside signal receive? The river’s recent history guides attention to two weather sequences, temperature and precipitation.</p></div>
@@ -3472,7 +3481,10 @@ function research(){
 }
 if(location.protocol.startsWith('http'))fetch(raw+'weather/1.6/latest.json',{cache:'no-store',signal:AbortSignal.timeout(18000)})
  .then(r=>r.json()).then(v=>{
- if(Object.values(v.sites).some(s=>!s.monitor)||v.version!=='1.6'||!v.sites||v.issue<snapshot16.issue||Object.values(v.sites).some(s=>s.current.issue!==v.issue||s.current.adjusted.length!==5||!s.current.adjusted.every(Number.isFinite)))throw Error('Incomplete feed')
+ if(Object.values(v.sites).some(s=>!s.monitor)||v.version!=='1.6'||!v.sites||v.issue<snapshot16.issue||Object.entries(v.sites).some(([key,s])=>{
+  const saved=s.withheld&&v.missing?.includes(key)&&s.current.issue<v.issue
+  return (!saved&&s.current.issue!==v.issue)||s.current.adjusted.length!==5||!s.current.adjusted.every(Number.isFinite)
+ }))throw Error('Incomplete feed')
  wx16=v;source16='Weather issue';if($('gauge16'))research();if($('watch18'))monitor()
  }).catch(()=>{wx16=snapshot16;source16='Refresh failed · saved';if($('gauge16'))research();if($('watch18'))monitor()})
 

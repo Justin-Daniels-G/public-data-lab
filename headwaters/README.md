@@ -4,6 +4,12 @@
 
 **[Revised historical comparison](../studies/calendar.md)** · Accounting for the two-day reporting delay at year boundaries leaves 723 seven-day test windows. Ridge still led the Transformer by about 16%. The original v1.0 and v1.4 results below document the experiments as launched.
 
+## When a forecast is withheld
+
+The [weather scorecard](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) can score an earlier forecast even if a new issue fails. Each gauge tracks first readings through two days before the run. When the combined feed is unavailable, the runoff job requests just the outstanding USGS date range. A missing reading stays overdue until it arrives. A missed forecast remains missing.
+
+The five-day jobs check station, input schema, schedule and model version before grouping records. The paired jobs also verify the encoder and weather weights. An incompatible archive stops the affected job for review. New issues reference the same [dated runoff inputs](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/runoff/1.4) under each station’s snapshots folder. Weather records retain the daily outlook values used for inference. The [January 1 archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/ac54ad8e6a270b420fd40a3d537f13ad20137c7c) preserves launch inputs in regional for Poudre and Clear Creek and runoff/1.4 for Eagle and Roaring Fork.
+
 ## Does a five-day weather outlook improve the shared Transformer?
 
 [Applied research demo](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#research) · [Model](weather_head.py) · [Issue and scoring code](weather_daily.py) · [Daily evidence](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/weather/1.6)

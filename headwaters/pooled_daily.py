@@ -10,6 +10,7 @@ from daily import read, write
 from feeds import csv_text, read_csv, DAY
 from regional import MT
 from melt import VERSION as RUNOFF, features, SITES, DAYS
+from settlement import SCHEMA, ERRORS, check, archive_rows, available
 from pooled import load, predict, WEIGHTS, VERSION
 
 
@@ -26,10 +27,11 @@ def issue(net, site, rows, source, today):
         or source["cutoff"] != str(today - 2 * DAY)
     ):
         raise ValueError("Unmatched runoff record")
+    check(source, site, RUNOFF)
     x, q, _ = features(rows)
     shared = predict(net, site, x, q, np.array([len(rows) - 1]))[0]
     return dict(
-        site=site,
+        site=site, version=VERSION, schema=SCHEMA,
         issue=str(today),
         cutoff=source["cutoff"],
         dates=dates,
@@ -58,38 +60,34 @@ def score(records, seen):
 
 
 def refresh(folder):
-    net = load()
     today = datetime.now(MT).date()
     root = folder / "pooled" / VERSION
-    results = {}
+    weights = hashlib.sha256(WEIGHTS.read_bytes()).hexdigest()
+    results, missing = {}, []
+    net = None
     for site in SITES:
         source = folder / "runoff" / RUNOFF / site
         base = root / site
         path = base / "issues" / f"{today}.json"
-        try:
-            if not path.exists():
-                inputs = (
-                    source
-                    if site in ("eagle", "roaring")
-                    else folder / "regional" / site
-                )
-                rows = read_csv(inputs / "inputs.csv")
-                record = issue(
-                    net, site, rows, read(source / "issues" / path.name), today
-                )
+        records = archive_rows(path.parent, site, today, VERSION, weights=weights)
+        seen = available(read(source / "observations.json"), today)
+        if not path.exists():
+            try:
+                if net is None:
+                    net = load()
+                rows = read_csv(source / "snapshots" / f"{today}.csv")
+                record = issue(net, site, rows, read(source / "issues" / path.name), today)
+                check(record, site, VERSION, weights=weights)
                 if today != datetime.now(MT).date():
                     raise ValueError("Issue date rolled over")
                 write(path, record, True)
-            records = [read(p) for p in sorted(path.parent.glob("*.json"))]
-            results[site] = dict(
-                current=read(path), **score(records, read(source / "observations.json"))
-            )
-        except (OSError, ValueError, KeyError, IndexError, TypeError) as err:
-            print(f"::warning::{site} withheld: {err}")
-    write(
-        root / "latest.json",
-        dict(version=VERSION, sites=results, missing=sorted(set(SITES) - set(results))),
-    )
+                records.append(record)
+            except ERRORS as exc:
+                print(f"::warning::{site} withheld: {exc}")
+                missing.append(site)
+        if records:
+            results[site] = dict(current=records[-1], **score(records, seen))
+    write(root / "latest.json", dict(version=VERSION, sites=results, missing=sorted(missing)))
 
 
 if __name__ == "__main__":

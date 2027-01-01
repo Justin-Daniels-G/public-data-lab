@@ -9,6 +9,7 @@ import torch
 from daily import read, write
 from feeds import DAY, csv_text, get, read_csv
 from melt import VERSION as RUNOFF, SITES, features
+from settlement import SCHEMA, ERRORS, check, archive_rows, available
 from pooled import load, VERSION as BASE, WEIGHTS
 from regional import BASINS, MT, weather, DAYS
 from weather_head import VERSION, digest, inputs, states, fit, restore, breakdown
@@ -51,6 +52,7 @@ def matches_control(replayed, archived):
 
 @torch.no_grad()
 def issue(net, head, site, today, rows, source, wx, path):
+    check(source, site, BASE, weights=digest(WEIGHTS))
     validate(site, today, rows, source, wx)
     x, q, _ = features(rows)
     h = states(net, site, x, np.array([len(q)-1]))
@@ -64,7 +66,7 @@ def issue(net, head, site, today, rows, source, wx, path):
     now = datetime.now(timezone.utc)
     if not np.isfinite(updated).all() or now.astimezone(MT).date() != today:
         raise ValueError("Invalid issue")
-    return dict(site=site, issue=str(today), utc=now.isoformat(), dates=source["dates"],
+    return dict(site=site, version=VERSION, schema=SCHEMA, issue=str(today), utc=now.isoformat(), dates=source["dates"],
                 cutoff=source["cutoff"], snapshot=source["snapshot"], weather=wx,
                 weights=digest(path), base=source["weights"], revision=os.getenv("GITHUB_SHA"),
                 shared=source["shared"], trees=source["trees"], adjusted=updated.round(3).tolist())
@@ -126,35 +128,53 @@ def monitor(records, seen, today):
 
 def publish(folder):
     torch.set_num_threads(1)
-    net = load()
     root = folder / "weather" / VERSION
     path = root / "weights.json"
     if not path.exists():
-        fit(net, path)
-    head = restore(path)
+        if any(root.glob("*/issues/*.json")):
+            raise ValueError("Restore archived weather weights before continuing")
+        fit(load(), path)
     report = root / "breakdown.json"
     if not report.exists():
-        write(report, breakdown(net), True)
+        write(report, breakdown(load()), True)
     today = datetime.now(MT).date()
-    sites = {}
+    weights, encoder = digest(path), digest(WEIGHTS)
+    if read(path)["base"] != encoder:
+        raise ValueError("Incompatible base weights")
+    sites, missing = {}, []
+    net = head = None
     for site in SITES:
         runoff = folder / "runoff" / RUNOFF / site
         target = root / site / "issues" / f"{today}.json"
-        try:
-            if not target.exists():
-                base = folder / "pooled" / BASE / site / "issues" / target.name
-                data = folder / "regional" / site if site in BASINS else runoff
-                rows = read_csv(data / "inputs.csv")
-                result = issue(net, head, site, today, rows, read(base), outlook(site, today), path)
+        records = archive_rows(target.parent, site, today, VERSION, weights=weights, base=encoder)
+        seen = available(read(runoff / "observations.json"), today)
+        reason = None
+        if not target.exists():
+            base = folder / "pooled" / BASE / site / "issues" / target.name
+            try:
+                reason = "Paired river inputs unavailable"
+                source = read(base)
+                rows = read_csv(runoff / "snapshots" / f"{today}.csv")
+                reason = "Weather outlook unavailable"
+                wx = outlook(site, today)
+                reason = "Model or input validation failed"
+                if net is None:
+                    net, head = load(), restore(path)
+                result = issue(net, head, site, today, rows, source, wx, path)
+                check(result, site, VERSION, weights=weights, base=encoder)
                 write(target, result, True)
-            records = [read(f) for f in sorted(target.parent.glob("*.json"))]
-            seen = read(runoff / "observations.json")
-            sites[site] = dict(current=read(target), **scores(records, seen),
+                records.append(result)
+                reason = None
+            except ERRORS as exc:
+                missing.append(site)
+                print(f"::warning::{site} withheld: {exc}")
+        if records:
+            sites[site] = dict(current=records[-1], **scores(records, seen),
                                monitor=monitor(records, seen, today))
-        except (ValueError, OSError, KeyError, IndexError, TypeError) as exc:
-            print(f"::warning::{site} withheld: {exc}")
+            if reason:
+                sites[site]["withheld"] = reason
     write(root / "latest.json", dict(version=VERSION, issue=str(today), sites=sites,
-          missing=sorted(set(SITES)-set(sites)), examples=read(path)["examples"]))
+          missing=sorted(missing), examples=read(path)["examples"]))
 
 
 if __name__ == "__main__":
