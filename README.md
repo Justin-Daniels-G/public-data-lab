@@ -1,6 +1,10 @@
-# Public Data Lab · Colorado
+# Headwaters · Colorado river forecasts
 
-**[Headwaters](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html)** compares streamflow forecasts and prediction intervals for Fort Collins, Golden, Gypsum and Glenwood Springs. At Fort Collins and Golden a daily pipeline records paired five-day predictions with and without National Weather Service inputs and runs a separate seven-day Poudre study. [Inspect the issued records](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/issues) or [review the research and models](headwaters).
+[Explore four gauges](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Live weather scores](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) · [Replay a missed rise](studies) · [Colorado broadband](#colorado-broadband-subscriptions)
+
+I kept local boosted trees as the five-day baseline. They had lower mean absolute error at all four gauges in 2024–25. The shared Transformer led at Eagle and Roaring Fork in the 2026 sample, which contained no high-flow starts at the historical 90th percentile.
+
+[Historical results](headwaters/pooled.json) use archived data. The [weather experiment](headwaters) began January 1, 2027 and compares forecasts with new USGS readings as they arrive. The [seven-day Poudre record](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#record) is a separate study.
 
 ## Colorado broadband subscriptions
 
