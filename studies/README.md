@@ -10,6 +10,11 @@ Of 713 eligible 2024–25 windows, 702 started with a reading below the threshol
 
 This is a retrospective diagnostic selected after inspecting the results. It uses archived measurements that may have been revised. It excludes the later weather experiment. [Prospective scores](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) come from forecasts archived before observations arrive.
 
+## Follow-up studies
+
+- [Can lower average error hide more missed rises?](water-years.md) A ten-year comparison across four gauges explains why I kept local trees as the reference.
+- [What was known on forecast day?](calendar.md) The two-day reporting delay changes which January forecasts qualify for historical comparisons.
+
 ## Reproduction
 
 From the repository root with the Headwaters dependencies installed, run the following commands.
