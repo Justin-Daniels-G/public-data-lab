@@ -23,6 +23,15 @@ class WeatherTests(TestCase):
         with self.assertRaises(ValueError):
             inputs(a, a)
 
+    def test_absolute_replay_tolerance(self):
+        from weather_daily import matches_control
+        base = np.full(DAYS, 5000.)
+        self.assertTrue(matches_control(base + .0029, base.tolist()))
+        self.assertFalse(matches_control(base + .004, base))
+        self.assertFalse(matches_control(base, base[:1]))
+        base[0] = np.inf
+        self.assertFalse(matches_control(base, base))
+
     def test_matched_scoring(self):
         records = [dict(dates=["a", "b"], trees=[5, 6], shared=[7, 8], adjusted=[9, 10])]
         self.assertIsNone(scores(records, {})["mae"])

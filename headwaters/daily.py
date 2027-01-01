@@ -60,12 +60,16 @@ def reconcile(issues, records, first):
     scores = defaultdict(list)
     for issue in issues:
         for i, day in enumerate(issue["dates"]):
-            if day not in records:
+            # Keep settled targets even if the latest upstream extract drops a date.
+            if day in records and records[day][0] is not None:
+                value, status = records[day]
+                observed = first.setdefault(day, [value, status])[0]
+                if value != observed:
+                    revisions.add(day)
+            elif day in first:
+                observed = first[day][0]
+            else:
                 continue
-            value, status = records[day]
-            observed = first.setdefault(day, [value, status])[0]
-            if value != observed:
-                revisions.add(day)
             for name, curve in issue["predictions"].items():
                 band = issue["bounds"].get(name)
                 covered = None if not band else band[0][i] <= observed <= band[1][i]

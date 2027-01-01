@@ -64,6 +64,12 @@ class Checks(unittest.TestCase):
         later, n = reconcile([issue], {"2027-01-02": (15,"Approved")}, first)
         self.assertEqual(n, 1)
         self.assertEqual(new, later)
+        # Regional refreshes can receive a gap in a previously observed series.
+        for current in ({}, {"2027-01-02": (None, "missing")}):
+            replayed, count = reconcile([issue], current, first)
+            self.assertEqual(replayed, new)
+            self.assertEqual(count, 0)
+        self.assertNotIn("2027-01-03", first)
 
     def test_daily_replay(self):
         # Use four real historical cutoffs. Stub only the expensive refit, network and clock.

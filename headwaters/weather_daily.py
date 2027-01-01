@@ -40,6 +40,15 @@ def validate(site, today, rows, source, wx):
         raise ValueError("Unmatched inputs")
 
 
+def matches_control(replayed, archived):
+    """Absolute tolerance in ft³/s across five matching leads, even at high flow."""
+    values = np.asarray(replayed, dtype=float)
+    expected = np.asarray(archived, dtype=float)
+    return (values.shape == expected.shape == (DAYS,)
+            and np.isfinite(values).all() and np.isfinite(expected).all()
+            and np.allclose(values, expected, atol=0.003, rtol=0))
+
+
 @torch.no_grad()
 def issue(net, head, site, today, rows, source, wx, path):
     validate(site, today, rows, source, wx)
@@ -49,7 +58,7 @@ def issue(net, head, site, today, rows, source, wx, path):
     w = inputs(t[None], r[None])
     delta = net.output(h)
     control = torch.expm1(torch.log1p(torch.tensor(q[-1])) + delta.double()).clamp_min(0)
-    if not np.allclose(control[0].numpy(), source["shared"], atol=0.003):
+    if not matches_control(control[0].numpy(), source["shared"]):
         raise ValueError("Masked forecast did not reproduce")
     updated = np.maximum(0, np.expm1(np.log1p(q[-1]) + (delta + head(h, w))[0].numpy()))
     now = datetime.now(timezone.utc)
