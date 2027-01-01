@@ -1,0 +1,830 @@
+{
+  "poudre": {
+    "examples": 4513,
+    "calibration": 361,
+    "widths": {
+      "Winter": [
+        [
+          0.22353736,
+          0.2324364,
+          0.25110742,
+          0.32713646,
+          0.30869839
+        ],
+        [
+          0.22353736,
+          0.2324364,
+          0.25110742,
+          0.32713646,
+          0.30869839
+        ]
+      ],
+      "Spring": [
+        [
+          0.58167735,
+          0.69900679,
+          0.79362192,
+          0.89218816,
+          0.95971897
+        ],
+        [
+          0.56449561,
+          0.69347861,
+          0.80832507,
+          0.88671018,
+          1.00148587
+        ]
+      ],
+      "Summer": [
+        [
+          0.67812329,
+          0.80890773,
+          0.87236461,
+          0.9177382,
+          0.95924356
+        ],
+        [
+          0.65929272,
+          0.8295736,
+          0.89368706,
+          0.97375056,
+          0.91441804
+        ]
+      ],
+      "Fall": [
+        [
+          1.12531216,
+          1.18494131,
+          1.20539257,
+          1.30063033,
+          1.353753
+        ],
+        [
+          1.08562275,
+          1.20414908,
+          1.22405151,
+          1.29291049,
+          1.35658832
+        ]
+      ]
+    },
+    "runs": {
+      "2024": {
+        "Winter": {
+          "n": 177,
+          "last": "2025-12-31",
+          "models": {
+            "Standard": {
+              "mae": 7.7794,
+              "bias": -1.5864,
+              "coverage": 0.6102,
+              "width": 14.1674,
+              "intervalScore": 46.2085
+            },
+            "Snow-aware": {
+              "mae": 7.776,
+              "bias": -1.5896,
+              "coverage": 0.6102,
+              "width": 14.1655,
+              "intervalScore": 46.1835
+            }
+          }
+        },
+        "Spring": {
+          "n": 184,
+          "last": "2025-06-04",
+          "models": {
+            "Standard": {
+              "mae": 88.6981,
+              "bias": 22.766,
+              "coverage": 0.6924,
+              "width": 226.4626,
+              "intervalScore": 498.6317
+            },
+            "Snow-aware": {
+              "mae": 89.4428,
+              "bias": 23.6898,
+              "coverage": 0.688,
+              "width": 231.1058,
+              "intervalScore": 503.1965
+            }
+          }
+        },
+        "Summer": {
+          "n": 184,
+          "last": "2025-09-04",
+          "models": {
+            "Standard": {
+              "mae": 69.4738,
+              "bias": -14.6426,
+              "coverage": 0.8207,
+              "width": 270.21,
+              "intervalScore": 434.0198
+            },
+            "Snow-aware": {
+              "mae": 69.7654,
+              "bias": -11.093,
+              "coverage": 0.8152,
+              "width": 280.127,
+              "intervalScore": 412.3891
+            }
+          }
+        },
+        "Fall": {
+          "n": 168,
+          "last": "2025-12-04",
+          "models": {
+            "Standard": {
+              "mae": 23.7589,
+              "bias": -6.4335,
+              "coverage": 0.8762,
+              "width": 114.3463,
+              "intervalScore": 155.9189
+            },
+            "Snow-aware": {
+              "mae": 24.3484,
+              "bias": -5.613,
+              "coverage": 0.8702,
+              "width": 116.7566,
+              "intervalScore": 160.867
+            }
+          }
+        },
+        "All": {
+          "n": 713,
+          "last": "2025-12-31",
+          "models": {
+            "Standard": {
+              "mae": 48.3479,
+              "bias": 0.1867,
+              "coverage": 0.7484,
+              "width": 158.6333,
+              "intervalScore": 288.8937
+            },
+            "Snow-aware": {
+              "mae": 48.7534,
+              "bias": 1.5336,
+              "coverage": 0.7445,
+              "width": 162.9582,
+              "intervalScore": 285.6492
+            }
+          }
+        }
+      },
+      "2026": {
+        "Winter": {
+          "n": 71,
+          "last": "2026-12-30",
+          "models": {
+            "Standard": {
+              "mae": 11.2634,
+              "bias": 0.5335,
+              "coverage": 0.4394,
+              "width": 16.6666,
+              "intervalScore": 71.1234
+            },
+            "Snow-aware": {
+              "mae": 11.265,
+              "bias": 0.5197,
+              "coverage": 0.4394,
+              "width": 16.6593,
+              "intervalScore": 71.1844
+            }
+          }
+        },
+        "Spring": {
+          "n": 92,
+          "last": "2026-06-04",
+          "models": {
+            "Standard": {
+              "mae": 39.6159,
+              "bias": -6.0312,
+              "coverage": 0.7674,
+              "width": 169.7938,
+              "intervalScore": 239.6772
+            },
+            "Snow-aware": {
+              "mae": 38.831,
+              "bias": -8.2707,
+              "coverage": 0.7587,
+              "width": 167.6822,
+              "intervalScore": 236.7594
+            }
+          }
+        },
+        "Summer": {
+          "n": 78,
+          "last": "2026-09-04",
+          "models": {
+            "Standard": {
+              "mae": 30.968,
+              "bias": 15.8873,
+              "coverage": 0.8205,
+              "width": 168.2719,
+              "intervalScore": 194.2311
+            },
+            "Snow-aware": {
+              "mae": 32.7151,
+              "bias": 15.2842,
+              "coverage": 0.8205,
+              "width": 169.0006,
+              "intervalScore": 195.4311
+            }
+          }
+        },
+        "Fall": {
+          "n": 91,
+          "last": "2026-12-04",
+          "models": {
+            "Standard": {
+              "mae": 30.8142,
+              "bias": -5.4406,
+              "coverage": 0.7978,
+              "width": 108.4091,
+              "intervalScore": 216.5243
+            },
+            "Snow-aware": {
+              "mae": 30.907,
+              "bias": -5.2446,
+              "coverage": 0.8022,
+              "width": 108.8981,
+              "intervalScore": 215.717
+            }
+          }
+        },
+        "All": {
+          "n": 332,
+          "last": "2026-12-30",
+          "models": {
+            "Standard": {
+              "mae": 29.1083,
+              "bias": 0.6841,
+              "coverage": 0.7181,
+              "width": 119.8638,
+              "intervalScore": 186.6078
+            },
+            "Snow-aware": {
+              "mae": 29.327,
+              "bias": -0.0274,
+              "coverage": 0.7169,
+              "width": 119.5824,
+              "intervalScore": 185.873
+            }
+          }
+        }
+      }
+    }
+  },
+  "clear": {
+    "examples": 4610,
+    "calibration": 361,
+    "widths": {
+      "Winter": [
+        [
+          0.25383556,
+          0.27063581,
+          0.29935147,
+          0.28897898,
+          0.27379516
+        ],
+        [
+          0.25383556,
+          0.27063581,
+          0.29935147,
+          0.28897898,
+          0.27379516
+        ]
+      ],
+      "Spring": [
+        [
+          0.22750849,
+          0.25818157,
+          0.26136529,
+          0.23489649,
+          0.25468282
+        ],
+        [
+          0.23555397,
+          0.27213748,
+          0.25808396,
+          0.23489649,
+          0.24962066
+        ]
+      ],
+      "Summer": [
+        [
+          0.2341324,
+          0.27480521,
+          0.29792179,
+          0.27418131,
+          0.31753261
+        ],
+        [
+          0.25337439,
+          0.28917709,
+          0.28926063,
+          0.31081111,
+          0.32004517
+        ]
+      ],
+      "Fall": [
+        [
+          0.14617461,
+          0.16604785,
+          0.17509096,
+          0.19974427,
+          0.23778441
+        ],
+        [
+          0.14617461,
+          0.16604785,
+          0.18255278,
+          0.20830368,
+          0.23778441
+        ]
+      ]
+    },
+    "runs": {
+      "2024": {
+        "Winter": {
+          "n": 177,
+          "last": "2025-12-31",
+          "models": {
+            "Standard": {
+              "mae": 5.1176,
+              "bias": -0.2845,
+              "coverage": 0.8384,
+              "width": 19.5962,
+              "intervalScore": 27.035
+            },
+            "Snow-aware": {
+              "mae": 5.1176,
+              "bias": -0.2845,
+              "coverage": 0.8384,
+              "width": 19.5962,
+              "intervalScore": 27.035
+            }
+          }
+        },
+        "Spring": {
+          "n": 184,
+          "last": "2025-06-04",
+          "models": {
+            "Standard": {
+              "mae": 29.065,
+              "bias": 7.3894,
+              "coverage": 0.75,
+              "width": 70.0869,
+              "intervalScore": 136.8318
+            },
+            "Snow-aware": {
+              "mae": 29.0407,
+              "bias": 8.2252,
+              "coverage": 0.7511,
+              "width": 71.1849,
+              "intervalScore": 135.788
+            }
+          }
+        },
+        "Summer": {
+          "n": 170,
+          "last": "2025-09-04",
+          "models": {
+            "Standard": {
+              "mae": 37.8691,
+              "bias": -3.9106,
+              "coverage": 0.9318,
+              "width": 196.7541,
+              "intervalScore": 215.8837
+            },
+            "Snow-aware": {
+              "mae": 38.8402,
+              "bias": -4.8559,
+              "coverage": 0.9541,
+              "width": 205.4768,
+              "intervalScore": 223.3716
+            }
+          }
+        },
+        "Fall": {
+          "n": 167,
+          "last": "2025-12-04",
+          "models": {
+            "Standard": {
+              "mae": 5.7513,
+              "bias": 0.2258,
+              "coverage": 0.8982,
+              "width": 23.6395,
+              "intervalScore": 31.9537
+            },
+            "Snow-aware": {
+              "mae": 5.8351,
+              "bias": 0.3228,
+              "coverage": 0.9006,
+              "width": 24.0907,
+              "intervalScore": 32.2112
+            }
+          }
+        },
+        "All": {
+          "n": 698,
+          "last": "2025-12-31",
+          "models": {
+            "Standard": {
+              "mae": 19.5587,
+              "bias": 0.9774,
+              "coverage": 0.8521,
+              "width": 77.0208,
+              "intervalScore": 103.15
+            },
+            "Snow-aware": {
+              "mae": 19.8089,
+              "bias": 0.9906,
+              "coverage": 0.8585,
+              "width": 79.5426,
+              "intervalScore": 104.7602
+            }
+          }
+        }
+      },
+      "2026": {
+        "Winter": {
+          "n": 61,
+          "last": "2026-12-06",
+          "models": {
+            "Standard": {
+              "mae": 8.0166,
+              "bias": -0.9412,
+              "coverage": 0.5836,
+              "width": 16.6898,
+              "intervalScore": 48.3892
+            },
+            "Snow-aware": {
+              "mae": 8.0166,
+              "bias": -0.9412,
+              "coverage": 0.5836,
+              "width": 16.6898,
+              "intervalScore": 48.3892
+            }
+          }
+        },
+        "Spring": {
+          "n": 92,
+          "last": "2026-06-04",
+          "models": {
+            "Standard": {
+              "mae": 18.971,
+              "bias": 5.9442,
+              "coverage": 0.6609,
+              "width": 45.415,
+              "intervalScore": 85.6884
+            },
+            "Snow-aware": {
+              "mae": 17.7733,
+              "bias": 4.8694,
+              "coverage": 0.6935,
+              "width": 45.329,
+              "intervalScore": 79.1957
+            }
+          }
+        },
+        "Summer": {
+          "n": 92,
+          "last": "2026-09-04",
+          "models": {
+            "Standard": {
+              "mae": 15.4421,
+              "bias": 5.8883,
+              "coverage": 0.8674,
+              "width": 68.3833,
+              "intervalScore": 79.3134
+            },
+            "Snow-aware": {
+              "mae": 17.055,
+              "bias": 7.5329,
+              "coverage": 0.863,
+              "width": 72.5982,
+              "intervalScore": 83.9114
+            }
+          }
+        },
+        "Fall": {
+          "n": 91,
+          "last": "2026-12-04",
+          "models": {
+            "Standard": {
+              "mae": 4.5859,
+              "bias": -0.5554,
+              "coverage": 0.8681,
+              "width": 17.9907,
+              "intervalScore": 25.6322
+            },
+            "Snow-aware": {
+              "mae": 4.5398,
+              "bias": -0.4835,
+              "coverage": 0.8659,
+              "width": 18.336,
+              "intervalScore": 25.626
+            }
+          }
+        },
+        "All": {
+          "n": 336,
+          "last": "2026-12-06",
+          "models": {
+            "Standard": {
+              "mae": 12.1201,
+              "bias": 2.9186,
+              "coverage": 0.7595,
+              "width": 39.0616,
+              "intervalScore": 60.9061
+            },
+            "Snow-aware": {
+              "mae": 12.2212,
+              "bias": 3.094,
+              "coverage": 0.7667,
+              "width": 40.2856,
+              "intervalScore": 60.3856
+            }
+          }
+        }
+      }
+    }
+  },
+  "eagle": {
+    "examples": 4682,
+    "calibration": 361,
+    "widths": {
+      "Winter": [
+        [
+          0.13305276,
+          0.13581294,
+          0.1408584,
+          0.13858744,
+          0.12592639
+        ],
+        [
+          0.13305276,
+          0.13581294,
+          0.1408584,
+          0.13858744,
+          0.12592639
+        ]
+      ],
+      "Spring": [
+        [
+          0.23260101,
+          0.25952161,
+          0.27122935,
+          0.28738685,
+          0.3348377
+        ],
+        [
+          0.22693634,
+          0.25952161,
+          0.23583286,
+          0.26933032,
+          0.32543982
+        ]
+      ],
+      "Summer": [
+        [
+          0.23488702,
+          0.26437983,
+          0.2639583,
+          0.27512479,
+          0.28187479
+        ],
+        [
+          0.23032601,
+          0.24994099,
+          0.27666718,
+          0.29088595,
+          0.30292704
+        ]
+      ],
+      "Fall": [
+        [
+          0.10041306,
+          0.12027882,
+          0.13310607,
+          0.14124799,
+          0.16246752
+        ],
+        [
+          0.10027568,
+          0.11619594,
+          0.14311505,
+          0.14169527,
+          0.16943356
+        ]
+      ]
+    },
+    "runs": {
+      "2024": {
+        "Winter": {
+          "n": 163,
+          "last": "2025-12-31",
+          "models": {
+            "Standard": {
+              "mae": 13.8073,
+              "bias": -1.398,
+              "coverage": 0.8135,
+              "width": 45.3382,
+              "intervalScore": 71.4002
+            },
+            "Snow-aware": {
+              "mae": 13.8074,
+              "bias": -1.3808,
+              "coverage": 0.811,
+              "width": 45.3429,
+              "intervalScore": 71.4123
+            }
+          }
+        },
+        "Spring": {
+          "n": 184,
+          "last": "2025-06-04",
+          "models": {
+            "Standard": {
+              "mae": 150.943,
+              "bias": 0.0108,
+              "coverage": 0.688,
+              "width": 316.6473,
+              "intervalScore": 748.8365
+            },
+            "Snow-aware": {
+              "mae": 148.5655,
+              "bias": 4.1725,
+              "coverage": 0.6772,
+              "width": 302.9068,
+              "intervalScore": 747.7246
+            }
+          }
+        },
+        "Summer": {
+          "n": 170,
+          "last": "2025-09-04",
+          "models": {
+            "Standard": {
+              "mae": 143.9554,
+              "bias": -41.3361,
+              "coverage": 0.8635,
+              "width": 511.1382,
+              "intervalScore": 732.6911
+            },
+            "Snow-aware": {
+              "mae": 156.5756,
+              "bias": -43.3569,
+              "coverage": 0.8541,
+              "width": 521.2945,
+              "intervalScore": 811.4852
+            }
+          }
+        },
+        "Fall": {
+          "n": 168,
+          "last": "2025-12-04",
+          "models": {
+            "Standard": {
+              "mae": 16.0053,
+              "bias": -0.5904,
+              "coverage": 0.7976,
+              "width": 48.9092,
+              "intervalScore": 76.0133
+            },
+            "Snow-aware": {
+              "mae": 15.9849,
+              "bias": -0.4644,
+              "coverage": 0.8071,
+              "width": 49.9417,
+              "intervalScore": 75.4835
+            }
+          }
+        },
+        "All": {
+          "n": 685,
+          "last": "2025-12-31",
+          "models": {
+            "Standard": {
+              "mae": 83.4823,
+              "bias": -10.7331,
+              "coverage": 0.7883,
+              "width": 234.6912,
+              "intervalScore": 418.6159
+            },
+            "Snow-aware": {
+              "mae": 85.9708,
+              "bias": -10.0818,
+              "coverage": 0.7848,
+              "width": 233.7752,
+              "intervalScore": 437.7449
+            }
+          }
+        }
+      },
+      "2026": {
+        "Winter": {
+          "n": 72,
+          "last": "2026-12-30",
+          "models": {
+            "Standard": {
+              "mae": 13.3818,
+              "bias": -0.1317,
+              "coverage": 0.7167,
+              "width": 34.7915,
+              "intervalScore": 75.6642
+            },
+            "Snow-aware": {
+              "mae": 13.3829,
+              "bias": -0.131,
+              "coverage": 0.7167,
+              "width": 34.7918,
+              "intervalScore": 75.7009
+            }
+          }
+        },
+        "Spring": {
+          "n": 92,
+          "last": "2026-06-04",
+          "models": {
+            "Standard": {
+              "mae": 92.3165,
+              "bias": 17.4375,
+              "coverage": 0.5957,
+              "width": 186.6067,
+              "intervalScore": 483.948
+            },
+            "Snow-aware": {
+              "mae": 90.25,
+              "bias": 8.7597,
+              "coverage": 0.6087,
+              "width": 172.3439,
+              "intervalScore": 489.7211
+            }
+          }
+        },
+        "Summer": {
+          "n": 92,
+          "last": "2026-09-04",
+          "models": {
+            "Standard": {
+              "mae": 23.0769,
+              "bias": 9.0103,
+              "coverage": 0.887,
+              "width": 112.211,
+              "intervalScore": 120.9381
+            },
+            "Snow-aware": {
+              "mae": 22.8228,
+              "bias": 7.6722,
+              "coverage": 0.9,
+              "width": 114.0553,
+              "intervalScore": 121.2521
+            }
+          }
+        },
+        "Fall": {
+          "n": 89,
+          "last": "2026-12-02",
+          "models": {
+            "Standard": {
+              "mae": 12.4536,
+              "bias": 0.218,
+              "coverage": 0.7146,
+              "width": 31.95,
+              "intervalScore": 63.419
+            },
+            "Snow-aware": {
+              "mae": 12.8966,
+              "bias": 0.5357,
+              "coverage": 0.6944,
+              "width": 32.6907,
+              "intervalScore": 65.9992
+            }
+          }
+        },
+        "All": {
+          "n": 345,
+          "last": "2026-12-30",
+          "models": {
+            "Standard": {
+              "mae": 36.777,
+              "bias": 7.0815,
+              "coverage": 0.7293,
+              "width": 95.1877,
+              "intervalScore": 193.454
+            },
+            "Snow-aware": {
+              "mae": 36.2726,
+              "bias": 4.4927,
+              "coverage": 0.731,
+              "width": 92.0673,
+              "intervalScore": 195.7505
+            }
+          }
+        }
+      }
+    }
+  }
+}

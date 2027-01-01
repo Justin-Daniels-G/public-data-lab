@@ -6,5 +6,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY *.py *.json ./
 COPY reference reference
 COPY golden golden
+COPY eagle eagle
 RUN python -m unittest -v
 ENTRYPOINT ["python", "daily.py", "/data"]
