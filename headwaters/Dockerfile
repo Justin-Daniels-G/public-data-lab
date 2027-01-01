@@ -7,5 +7,6 @@ COPY *.py *.json ./
 COPY reference reference
 COPY golden golden
 COPY eagle eagle
+COPY roaring roaring
 RUN python -m unittest -v
 ENTRYPOINT ["python", "daily.py", "/data"]

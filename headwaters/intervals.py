@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
 
+from melt import adaptive, retrace
 from daily import read, write
 from feeds import csv_text, download, DAY, read_csv
 from melt import VERSION, SITES, NAMES, Library, archive, features, bounds, season
@@ -50,11 +51,13 @@ def forecast(site, rows, now):
     if rows[-1][0] != str(today - 2 * DAY):
         raise ValueError("Incorrect observation cutoff")
     dates = [str(today + DAY * d) for d in range(1, DAYS + 1)]
-    x, q, _ = features(rows)
+    x, q, y = features(rows)
     lib = Library(archive(site))
-    pred = lib.predict(x[-1], q[-1])
+    pred = lib.forecast_batch(x[-1:], q[-1:])[0]
     s = season(today + DAY)
     widths = np.array(read(ROOT / "runoff.json")[site]["widths"][s])
+    origins, _, errors = retrace(lib, x, q, y)
+    widths = adaptive(widths, errors, origins, len(rows) - 1)
     lo, hi = bounds(pred, widths)
     if not (np.isfinite(hi).all() and (lo <= pred).all() and (pred <= hi).all()):
         raise ValueError("Invalid interval")
@@ -90,7 +93,9 @@ def refresh(folder):
         path = base / "issues" / f"{today}.json"
         if not path.exists():
             try:
-                if site == "eagle":
+                if site == "roaring":
+                    rows = download(today - 2 * DAY, "USGS-09085000", "737:CO:SNTL")
+                elif site == "eagle":
                     rows = download(today - 2 * DAY, "USGS-09070000", "842:CO:SNTL")
                 else:
                     rows = read_csv(folder / "regional" / site / "inputs.csv")
@@ -108,7 +113,7 @@ def refresh(folder):
             write(path, pred, True)
             write(obs, seen)
             write(base / "latest.json", dict(current=pred, **stats))
-            if site == "eagle":
+            if site in ("eagle", "roaring"):
                 (base / "inputs.csv").write_text(csv_text(rows))
         results[site] = read(base / "latest.json")
     write(root / "latest.json", dict(version=VERSION, sites=results, missing=missing))

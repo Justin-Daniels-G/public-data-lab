@@ -13,8 +13,8 @@ def proj(lon, lat):
     )
 
 
-box = (*proj(-107.5, 39.16), *proj(-104.38, 41.36))
-width = 640
+box = (*proj(-108.65, 38.74), *proj(-104.35, 41.33))
+width = 760
 height = round(width * (box[3] - box[1]) / (box[2] - box[0]))
 
 
@@ -47,11 +47,11 @@ def collect():
         renderingRule=json.dumps({"rasterFunction": "Hillshade Gray"}),
     )
 
-    retrieve("range3.jpg", url + urlencode(params))
+    retrieve("range4.jpg", url + urlencode(params))
     subprocess.run(
-        ["convert", "range3.jpg", "-quality", "43", "range3.webp"], check=True
+        ["convert", "range4.jpg", "-quality", "43", "range4.webp"], check=True
     )
-    for gauge in ("06752260", "06719505", "09070000"):
+    for gauge in ("06752260", "06719505", "09070000", "09085000"):
         root = "https://api.water.usgs.gov/nldi/linked-data/nwissite/USGS-" + gauge
         retrieve(gauge + "basin", root + "/basin")
         retrieve(gauge + "line", root + "/navigation/UM/flowlines?distance=250")
@@ -88,15 +88,15 @@ def build(key):
 
 if __name__ == "__main__":
     collect()
-    terrain = base64.b64encode(open("range3.webp", "rb").read()).decode()
-    out = f"""<svg class="relief" viewBox="0 0 640 591" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Colorado terrain. The Eagle drains west toward Gypsum. The Poudre drains east to Fort Collins. Clear Creek drains east to Golden.">
-<rect width="640" height="591" fill="#ece7d8"/>
-<image width="640" height="591" opacity=".74" style="mix-blend-mode:multiply" href="data:image/webp;base64,{terrain}"/>
+    terrain = base64.b64encode(open("range4.webp", "rb").read()).decode()
+    out = f"""<svg class="relief" viewBox="0 0 760 598" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Colorado terrain. The Roaring Fork flows to Glenwood Springs. The Eagle drains west toward Gypsum. The Poudre drains east to Fort Collins. Clear Creek drains east to Golden.">
+<rect width="760" height="598" fill="#ece7d8"/>
+<image width="760" height="598" opacity=".74" style="mix-blend-mode:multiply" href="data:image/webp;base64,{terrain}"/>
 <g fill="none" stroke="#fffcec" opacity=".58" stroke-width="1">"""
-    for lon in [-107, -106.5, -106, -105.5, -105, -104.5]:
-        out += f'<path d="M{xy(lon,40)[0]} 0v591"/>'
-    for lat in [39.5, 40, 40.5, 41]:
-        out += f'<path d="M0 {xy(-106,lat)[1]}h640"/>'
+    for lon in [-108.5, -108, -107.5, -107, -106.5, -106, -105.5, -105, -104.5]:
+        out += f'<path d="M{xy(lon,40)[0]} 0v598"/>'
+    for lat in [39, 39.5, 40, 40.5, 41]:
+        out += f'<path d="M0 {xy(-106,lat)[1]}h760"/>'
     out += "</g>"
     for key, site, name, city, snow, st, nx, ny in [
         (
@@ -106,8 +106,8 @@ if __name__ == "__main__":
             "Fort Collins",
             "Joe Wright",
             "551:CO:SNTL",
-            400,
-            103,
+            550,
+            83,
         ),
         (
             "clear",
@@ -116,8 +116,8 @@ if __name__ == "__main__":
             "Golden",
             "Loveland Basin",
             "602:CO:SNTL",
-            430,
-            363,
+            586,
+            302,
         ),
         (
             "eagle",
@@ -126,16 +126,32 @@ if __name__ == "__main__":
             "Gypsum",
             "Vail Mountain",
             "842:CO:SNTL",
-            154,
-            363,
+            283,
+            302,
+        ),
+        (
+            "roaring",
+            "09085000",
+            "ROARING FORK",
+            "Glenwood Springs",
+            "Schofield Pass",
+            "737:CO:SNTL",
+            139,
+            490,
         ),
     ]:
         border, river = build(site)
         x, y = xy(*json.load(open(site))["features"][0]["geometry"]["coordinates"])
         meta = next(s for s in json.load(open("stations")) if s["stationTriplet"] == st)
         a, b = xy(meta["longitude"], meta["latitude"])
-        tx, ty = {"poudre": (240, 232), "clear": (418, 526), "eagle": (196, 574)}[key]
-        cityx = 12 if key == "eagle" else x + 16
+        tx, ty = {
+            "poudre": (398, 196),
+            "clear": (578, 464),
+            "eagle": (454, 517),
+            "roaring": (275, 575),
+        }[key]
+        cityx = {"poudre": 649, "clear": 622, "eagle": 230, "roaring": 30}[key]
+        cityy = {"poudre": 180, "clear": 373, "eagle": 373, "roaring": 420}[key]
         out += f"""<g data-basin="{key}" class="basin">
  <path fill="currentColor" fill-opacity=".43" stroke="currentColor" stroke-width="3" d="{border}"/>
  <path fill="none" stroke="#e3ffff" stroke-width="6.5" stroke-linecap="round" d="{river}"/>
@@ -147,8 +163,8 @@ if __name__ == "__main__":
  <g stroke="#fffced" stroke-width="6" stroke-linejoin="round" font-size="20" paint-order="stroke" font-weight="bold" fill="#103743">
  <path d="M{a} {b+12}L{tx} {ty-16}" stroke-width="1.7" stroke="#7a3e25" fill="none" opacity="{int(key!='poudre')}"/>
  <text x="{tx}" y="{ty}" text-anchor="middle">{snow}</text>
- <text x="{cityx}" y="{y+7}">{city}</text></g></g>"""
-    out += """<g fill="#26424b"><path d="M612 42l-12 40 12-8 12 8Z"/><text x="612" y="32" text-anchor="middle" font-weight="bold" font-size="20">N</text>
+ <text x="{cityx}" y="{cityy}">{city}</text></g></g>"""
+    out += """<g fill="#26424b"><path d="M722 42l-12 40 12-8 12 8Z"/><text x="722" y="32" text-anchor="middle" font-weight="bold" font-size="20">N</text>
 <g stroke="#fffced" stroke-width="5" paint-order="stroke" font-size="19"><text x="32" y="40" style="letter-spacing:3px">COLORADO</text>
-<text x="533" y="545">25 km</text></g><path d="M536 554v9h60v-9" stroke="#103743" stroke-width="4" fill="none"/></g></svg>"""
+<text x="650" y="545">25 km</text></g><path d="M650 554v9h52v-9" stroke="#103743" stroke-width="4" fill="none"/></g></svg>"""
     Path("basins.svg").write_text(out, encoding="utf-8")

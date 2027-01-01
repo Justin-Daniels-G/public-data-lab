@@ -6,10 +6,15 @@ import numpy as np
 from feeds import DAY, START, read_csv
 from regional import DAYS, history, ROOT
 
-VERSION = "1.3"
-SITES = {"poudre": "reference", "clear": "golden", "eagle": "eagle"}
+VERSION = "1.4"
+SITES = {
+    "poudre": "reference",
+    "clear": "golden",
+    "eagle": "eagle",
+    "roaring": "roaring",
+}
 STOP = (date(2022, 12, 31) - START).days
-NAMES = ("Standard", "Snow-aware")
+NAMES = ("Standard", "Snow-aware", "Boosted trees", "Blend")
 SEASONS = ("Winter", "Spring", "Summer", "Fall")
 
 
@@ -54,6 +59,40 @@ class Library:
         self.change = np.log1p(y[ix]) - np.log1p(q[ix, None])
         self.last_target = START + int(ix[-1] + 2 + DAYS) * DAY
 
+    def fit_trees(self):
+        """One deterministic median model per lead using only the analogue training rows."""
+        from sklearn.ensemble import HistGradientBoostingRegressor
+        from threadpoolctl import threadpool_limits
+
+        with threadpool_limits(limits=1, user_api="openmp"):
+            self.trees = [
+                HistGradientBoostingRegressor(
+                    loss="absolute_error",
+                    max_leaf_nodes=12,
+                    min_samples_leaf=40,
+                    learning_rate=0.06,
+                    max_iter=80,
+                    l2_regularization=1.0,
+                    early_stopping=False,
+                    random_state=42,
+                ).fit(self.x, target)
+                for target in self.change.T
+            ]
+        return self
+
+    def forecast_batch(self, x, q):
+        """Expose the tree and the equal-weight blend alongside both historical methods."""
+        from threadpoolctl import threadpool_limits
+
+        if not hasattr(self, "trees"):
+            self.fit_trees()
+        analogues = np.stack([self.predict(a, b) for a, b in zip(x, q)])
+        with threadpool_limits(limits=1, user_api="openmp"):
+            changes = np.column_stack([model.predict(x) for model in self.trees])
+        trees = np.maximum(0, np.expm1(np.log1p(q[:, None]) + changes))
+        blend = (trees + analogues[:, 0]) / 2
+        return np.concatenate((analogues, trees[:, None, :], blend[:, None, :]), axis=1)
+
     def predict(self, x, q):
         if not np.isfinite(x).all() or not np.isfinite(q):
             raise ValueError("Incomplete recent station inputs")
@@ -88,6 +127,27 @@ def stats(pred, truth, widths):
     )
 
 
+def adaptive(widths, errors, origins, cutoff):
+    """Update candidate ranges using only fully settled windows, lag included."""
+    eligible = np.searchsorted(origins, cutoff - DAYS - 2, side="right")
+    if eligible < 60:
+        raise ValueError("Too few prior complete forecasts")
+    recent = errors[max(0, eligible - 120) : eligible, 2:]
+    rank = int(np.ceil(0.8 * (len(recent) + 1))) - 1
+    updated = np.array(widths, dtype=float, copy=True)
+    # Preserve historical seasonal widths as a floor in volatile conditions.
+    updated[2:] = np.maximum(updated[2:], np.sort(recent, axis=0)[rank])
+    return updated
+
+
+def retrace(lib, x, q, y):
+    """Replay the frozen models on complete windows after training."""
+    ids = np.arange(len(y))
+    use = ids[(ids > STOP) & np.isfinite(x[: len(ids)]).all(1) & np.isfinite(y).all(1)]
+    p = lib.forecast_batch(x[use], q[use])
+    return use, p, np.abs(np.log1p(p) - np.log1p(y[use, None, :]))
+
+
 def study(rows):
     lib = Library(rows)
     x, q, y = features(rows)
@@ -101,7 +161,7 @@ def study(rows):
         ]
 
     def curves(ids):
-        return np.stack([lib.predict(x[i], q[i]) for i in ids])
+        return lib.forecast_batch(x[ids], q[ids])
 
     calibration = split(2023, 2024)
     scores = abs(np.log1p(curves(calibration)) - np.log1p(y[calibration, None, :]))
@@ -112,18 +172,27 @@ def study(rows):
         if len(part) < 40:
             raise ValueError("Too few calibration issues")
         widths[s] = part[int(np.ceil(0.8 * (len(part) + 1))) - 1].round(8).tolist()
+    origins, forecasts, errors = retrace(lib, x, q, y)
     runs = {}
     for start, end in [(2024, 2026), (2026, 2027)]:
         ids = split(start, end)
-        p = curves(ids)
+        p = forecasts[np.searchsorted(origins, ids)]
         seasons = np.array([season(START + int(i + 3) * DAY) for i in ids])
-        w = np.array([widths[s] for s in seasons])
+        fixed = np.array([widths[s] for s in seasons])
+        w = np.stack(
+            [adaptive(width, errors, origins, i) for width, i in zip(fixed, ids)]
+        )
         run = {}
         for name in (*SEASONS, "All"):
             use = np.ones(len(ids), bool) if name == "All" else seasons == name
             run[name] = dict(
                 n=int(use.sum()),
                 last=str(START + int(ids[use][-1] + 2 + DAYS) * DAY),
+                fixedCandidates={
+                    m: stats(p[use, j], y[ids[use]], fixed[use, j])
+                    for j, m in enumerate(NAMES)
+                    if j >= 2
+                },
                 models={
                     m: stats(p[use, j], y[ids[use]], w[use, j])
                     for j, m in enumerate(NAMES)
