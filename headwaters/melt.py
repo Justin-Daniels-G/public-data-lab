@@ -31,8 +31,8 @@ def season(target):
     return SEASONS[(target.month % 12) // 3]
 
 
-def features(rows):
-    x, q, y, _, _, _ = history(rows)
+def features(rows, *, start=START):
+    x, q, y, _, _, _ = history(rows, start=start)
     snow = np.array([r[2] for r in rows], float)
     temp = np.array([r[3] for r in rows], float)
     melt = np.full((len(x), 3), np.nan)

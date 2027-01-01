@@ -4,6 +4,8 @@
 
 **[Revised historical comparison](../studies/calendar.md)** · Accounting for the two-day reporting delay at year boundaries leaves 723 seven-day test windows. Ridge still led the Transformer by about 16%. The original v1.0 and v1.4 results below document the experiments as launched.
 
+[What helped catch rapid rises?](../studies/rises.md) In a ten-year Poudre replay, adding yesterday’s flow cut average error by 8.6%. The first release time of each reading still needs verification. [Explore the gauge record](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#rises).
+
 ## When a forecast is withheld
 
 The [weather scorecard](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) can score an earlier forecast even if a new issue fails. Each gauge tracks first readings through two days before the run. When the combined feed is unavailable, the runoff job requests just the outstanding USGS date range. A missing reading stays overdue until it arrives. A missed forecast remains missing.

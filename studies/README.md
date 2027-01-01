@@ -12,6 +12,8 @@ This is a retrospective diagnostic selected after inspecting the results. It use
 
 ## Follow-up studies
 
+[What helped catch rapid rises?](../studies/rises.md) In a ten-year Poudre replay, adding yesterday’s flow cut average error by 8.6%. The first release time of each reading still needs verification. [Explore the gauge record](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#rises).
+
 - [Can lower average error hide more missed rises?](water-years.md) A ten-year comparison across four gauges explains why I kept local trees as the reference.
 - [What was known on forecast day?](calendar.md) The two-day reporting delay changes which January forecasts qualify for historical comparisons.
 

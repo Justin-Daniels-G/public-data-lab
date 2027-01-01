@@ -77,16 +77,16 @@ def weather(grid, today, now):
     return {"updated": p["updateTime"], "days": result}
 
 
-def matrix(rows):
+def matrix(rows, *, start=START):
     """Trailing features only. Missing inputs and labels invalidate the respective window."""
     q, snow, temp, precip = np.array([r[1:5] for r in rows], dtype=float).T
     rain = np.maximum(0, np.diff(precip, prepend=precip[0]))
     for i, r in enumerate(rows):
-        if r[0] != str(START + DAY * i):
+        if r[0] != str(start + DAY * i):
             raise ValueError("Calendar discontinuity")
         if r[0].endswith("10-01"):
             rain[i] = precip[i]
-    phase = np.arange(len(rows)) * 2 * np.pi / 365.2425
+    phase = (np.arange(len(rows)) + (start - START).days) * 2 * np.pi / 365.2425
     logq = np.log1p(q)
 
     def mean(v, n):
@@ -110,8 +110,8 @@ def matrix(rows):
     return x, q, temp, rain
 
 
-def history(rows):
-    x, q, temp, rain = matrix(rows)
+def history(rows, *, start=START):
+    x, q, temp, rain = matrix(rows, start=start)
 
     # D-2 is the last observed day. Targets begin at D+1.
     def ahead(a):

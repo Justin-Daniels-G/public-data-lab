@@ -69,7 +69,7 @@ def readings(flow, gauge):
     return river, status
 
 
-def join(flow, snow, end, gauge=GAUGE, station=SNOTEL):
+def join(flow, snow, end, gauge=GAUGE, station=SNOTEL, *, start=START):
     river, status = readings(flow, gauge)
     weather = {}
     bounds = {"WTEQ": ("in", 0, 150), "TAVG": ("degF", -80, 120), "PREC": ("in", 0, 200)}
@@ -85,8 +85,8 @@ def join(flow, snow, end, gauge=GAUGE, station=SNOTEL):
         for row in block["values"]:
             add(weather[code], row["date"], row.get("value"), lo, hi)
     rows = []
-    for i in range((end - START).days + 1):
-        day = str(START + DAY * i)
+    for i in range((end - start).days + 1):
+        day = str(start + DAY * i)
         rows.append([day, river.get(day), *(weather[k].get(day) for k in bounds), status.get(day)])
     return rows
 
