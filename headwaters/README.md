@@ -15,6 +15,14 @@
 
 These are local adaptations. The comparison measures the whole correction, including its extra parameters. It cannot isolate the value of cross-attention alone.
 
+### Monitoring new observations
+
+[Open the forecast monitor](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) · [Latest scores](https://github.com/Justin-Daniels-G/public-data-lab/blob/headwaters-data/weather/1.6/latest.json)
+
+Each daily issue adds five targets per gauge. A prediction stays pending until its target date is at least two Denver calendar days old. Eligible targets without readings count as overdue. They enter the scores once an observation arrives. Missing values never count as zero error.
+
+The Research tab weights each matched prediction equally. The Monitor tab first averages absolute errors across all available leads for each target date, then averages those daily errors. This gives dates with fewer forecasts equal weight. The recent window covers the 30 calendar days ending at the observation cutoff. Lead-specific errors compare the same prediction horizons. Counts describe available evidence and cannot establish independent sample sizes.
+
 ### What counts as evidence
 
 The weather head trains on 18,342 complete historical windows ending through December 2022. It sees **observed station weather as a training proxy**. Forecast errors and differences between a grid cell and a mountain station can erode any benefit. No future station observations enter the issued predictions.
