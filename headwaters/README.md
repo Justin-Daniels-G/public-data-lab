@@ -1,10 +1,50 @@
-# Headwaters · Cache la Poudre River
+# Headwaters · Front Range streamflow
 
-[Explore the forecast](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Issued predictions](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/issues) · [Run history](https://github.com/Justin-Daniels-G/public-data-lab/actions/workflows/headwaters.yml) · [Latest JSON](https://raw.githubusercontent.com/Justin-Daniels-G/public-data-lab/headwaters-data/latest.json)
+[Explore the two watersheds](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Daily runs](https://github.com/Justin-Daniels-G/public-data-lab/actions/workflows/headwaters.yml) · [Regional archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/regional)
+
+**Does a weather forecast help predict mountain runoff?** Each day I publish two forecasts for each river. One looks for historical periods with similar flow and snow conditions. The other uses the National Weather Service outlook to refine that search. Both get scored against the same future gauge readings.
+
+| Watershed | Gauge | Mountain station | NWS grid |
+|---|---|---|---|
+| Cache la Poudre | [Fort Collins](https://waterdata.usgs.gov/monitoring-location/USGS-06752260/) | [Joe Wright](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=551) | [BOU 35,100](https://api.weather.gov/gridpoints/BOU/35,100) |
+| Clear Creek | [Golden](https://waterdata.usgs.gov/monitoring-location/USGS-06719505/) | [Loveland Basin](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=602) | [BOU 31,61](https://api.weather.gov/gridpoints/BOU/31,61) |
+
+## Five-day regional experiment
+
+The [history-only benchmark](comparison.json) freezes the search library at December 31, 2022. Every model in a row gets the same complete five-day targets, with observations ending two days before issue. Results are mean absolute error in ft³/s. Compare models **within a row** because the two gauges have different flow regimes.
+
+| Site and targets | Issues | Last flow | 40 analogues | Ridge | Transformer |
+|---|---:|---:|---:|---:|---:|
+| Fort Collins 2024–25 | 720 | 51.21 | 47.50 | **43.00** | 50.64 |
+| Fort Collins 2026 through Dec 30 | 346 | 32.19 | **28.43** | 30.67 | 30.44 |
+| Golden 2024–25 | 712 | 29.88 | **19.39** | — | — |
+| Golden 2026 through Dec 6 | 336 | 12.73 | **12.14** | — | — |
+
+Ridge led in Fort Collins in 2024–25. The analogue model led in 2026. At Golden its advantage over repeating the last observation shrank to 4.7% in 2026. Missing winter readings shorten the Golden evaluation. The neural and ridge models are specific to Fort Collins. The original seven-day comparison below uses a different horizon and sample.
+
+### What the weather input changes
+
+- Each basin has its own library. The [algorithm](regional.py) compares season, recent flow and changes, snow water, temperature, thaw conditions and precipitation. It finds 40 similar dates and applies the median change in log flow at each lead. Only fully observed historical windows ending at or before the cutoff qualify. The live library grows with observations.
+- The weather variant adds temperature and precipitation differences between those historical windows and the outlook captured at issue. Each pair uses the same library. Future observed weather never substitutes for an archived forecast. The table above establishes the comparison before adding forecasts. Live weather skill is still being measured.
+- [NWS grid forecasts](https://www.weather.gov/documentation/services-web-api) are aggregated over five complete Denver calendar days. Temperature is weighted by time. Precipitation is apportioned by overlap with each reporting interval. Mountain point forecasts can miss storms elsewhere in the basin.
+- Every issue archives the NWS update time and inputs, cutoff, code revision, source hash and three prediction curves. An incomplete, overlapping or stale NWS forecast withholds that basin's issue. A failure is reported after publishing other valid outputs. The score uses the first reading recorded for each target date. A repeat run preserves prior forecasts.
+
+Run `python regional.py` for the frozen comparison and `python regional.py ../build/forecast/regional` to fetch new forecasts. The [daily workflow](../.github/workflows/headwaters.yml) runs the seven-day study first and reuses its Poudre input if available. To rebuild the embedded map, run [cartography.py](cartography.py) from an empty directory with ImageMagick's convert command installed. It projects [USGS NLDI](https://api.water.usgs.gov/docs/nldi/basin/) drainage polygons, upstream main channels and station coordinates into Web Mercator over [3DEP](https://www.usgs.gov/3d-elevation-program) hillshade. The scale is approximate at the center latitude. Map layers are cached in the standalone page.
+
+### Experiment history
+
+| First issue | Version | Change | Evidence |
+|---|---|---|---|
+| Jan 1, 2027 | 1.0 | Seven-day Poudre forecast and fixed baseline models | [Original forecast](https://github.com/Justin-Daniels-G/public-data-lab/blob/fca0699d6040c7604e93665caf01a74b35288965/issues/2027-01-01.json) |
+| Jan 1, 2027 | 1.1 | Separate five-day paired weather trial across two watersheds | [First regional issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/07b09bd058d1a9100d6a0859a88c67fe3851ee02/regional) |
+
+## Seven-day study · Cache la Poudre River
+
+[Explore the forecast](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#river) · [Issued predictions](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/issues) · [Run history](https://github.com/Justin-Daniels-G/public-data-lab/actions/workflows/headwaters.yml) · [Latest JSON](https://raw.githubusercontent.com/Justin-Daniels-G/public-data-lab/headwaters-data/latest.json)
 
 How well can a mountain snow station and a river gauge predict the next week in Fort Collins? Each morning, four forecasts enter a public archive. Two days after a target date, the next successful run checks the predictions against the first available daily mean. The archive begins January 1, 2027.
 
-## What changed between validation and testing?
+### What changed between validation and testing?
 
 I chose the lowest mean absolute error (MAE) across seven forecast days on 2023 observations. The Transformer won that comparison. On the following two years, **ridge regression had 16.1% less error than the fixed Transformer**. Ridge won at every lead. Both models remain in the daily comparison so future outcomes can test whether that advantage holds.
 
