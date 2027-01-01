@@ -1,0 +1,42 @@
+{
+  "poudre": {
+    "06": {
+      "issues": 30,
+      "bias": 59.57,
+      "mae": 80.02,
+      "snow_inches": 0.007
+    },
+    "07": {
+      "issues": 31,
+      "bias": 41.26,
+      "mae": 45.41,
+      "snow_inches": 0.006
+    },
+    "08": {
+      "issues": 21,
+      "bias": 13.43,
+      "mae": 18.1,
+      "snow_inches": 0.005
+    }
+  },
+  "clear": {
+    "06": {
+      "issues": 30,
+      "bias": 31.74,
+      "mae": 32.34,
+      "snow_inches": 0.44
+    },
+    "07": {
+      "issues": 31,
+      "bias": 11.4,
+      "mae": 19.83,
+      "snow_inches": 0.0
+    },
+    "08": {
+      "issues": 31,
+      "bias": 9.56,
+      "mae": 13.02,
+      "snow_inches": 0.0
+    }
+  }
+}

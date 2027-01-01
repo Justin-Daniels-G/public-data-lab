@@ -1,6 +1,38 @@
-# Headwaters · Front Range streamflow
+# Headwaters · Colorado streamflow
 
-[Explore the two watersheds](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Daily runs](https://github.com/Justin-Daniels-G/public-data-lab/actions/workflows/headwaters.yml) · [Regional archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/regional)
+[Explore three watersheds](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Daily runs](https://github.com/Justin-Daniels-G/public-data-lab/actions/workflows/headwaters.yml) · [Regional archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/regional)
+
+## Do snowmelt features narrow the uncertainty?
+
+[Compare five-day intervals](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#runoff) · [Historical results](runoff.json) · [Forecast archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/runoff/1.3)
+
+The masked Transformer overpredicted June 2026 flow by an average of 59.57 ft³/s in Fort Collins and 31.74 ft³/s in Golden. Joe Wright had almost no snow water left on the input dates. That observation motivated a test of snow depletion. It cannot establish why the model missed. [Rebuild the diagnosis](diagnose.py) or inspect [monthly errors](summer.json).
+
+The [runoff experiment](melt.py) uses the same 40-neighbor forecasting method in both arms. The standard arm already includes snow water and temperature. The second adds seven-day snow loss, depletion relative to the trailing 60-day peak and 14-day warmth above freezing on snow-covered days. These are station-level proxies for melt. Both arms use the same eligible dates, a fixed library through 2022 and no future weather inputs. The new third site pairs [USGS Eagle River below Gypsum](https://waterdata.usgs.gov/monitoring-location/USGS-09070000/) with [NRCS Vail Mountain](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=842).
+
+| 2026 site | Spring MAE, standard → snow-aware | Summer MAE, standard → snow-aware | All eligible issues | Snow-aware coverage |
+|---|---:|---:|---:|---:|
+| Fort Collins | 39.62 → 38.83 | 30.97 → 32.72 | 332 | 71.7% |
+| Golden | 18.97 → 17.77 | 15.44 → 17.05 | 336 | 76.7% |
+| Gypsum | 92.32 → 90.25 | 23.08 → 22.82 | 345 | 73.1% |
+
+Mean absolute errors are in ft³/s. The spring gains did not carry through summer at two sites. In 2024–25 the additional features raised full-period error at all three sites. Standard remains the default. Earlier inspection of 2026 and changes to window eligibility make these results exploratory. The daily paired archive supports a prospective assessment.
+
+### Reading the intervals
+
+I calibrated the ranges on 2023 absolute log1p errors separately by gauge, model, lead and season of the first target. For n calibration windows, the half-width on the log scale is the error at sorted rank ceil(0.8 × (n + 1)). Back-transform both ends and clip the lower bound at zero. Each day has an 80% coverage target. The windows overlap and river conditions change, so coverage can fall short. In spring 2026 the snow-aware ranges at Gypsum covered just 60.9% of targets. The interval score adds ten times the distance outside the bounds to the width. Smaller values reward narrow, well-calibrated ranges.
+
+Run the following commands from this directory after installing requirements. The first two rebuild the historical analyses offline. The last command follows the regional refresh, reuses the Poudre and Clear Creek input files and retrieves Eagle River and Vail Mountain records through the same two public APIs.
+
+```sh
+python diagnose.py
+python melt.py
+python intervals.py ../build/forecast
+```
+
+[Daily interval scoring](intervals.py) retains the first reported outcome even after revisions and compares only matched targets. Each site has its own dated file, source hash and status. A failed site is withheld while other valid sites can publish.
+
+## Weather inputs · Fort Collins and Golden
 
 **Does a weather forecast help predict mountain runoff?** Each day I publish two forecasts for each river. One looks for historical periods with similar flow and snow conditions. The other uses the National Weather Service outlook to refine that search. Both get scored against the same future gauge readings.
 
@@ -62,6 +94,7 @@ Run `python regional.py` for the frozen comparison and `python regional.py ../bu
 | Jan 1, 2027 | 1.0 | Seven-day Poudre forecast and fixed baseline models | [Original forecast](https://github.com/Justin-Daniels-G/public-data-lab/blob/fca0699d6040c7604e93665caf01a74b35288965/issues/2027-01-01.json) |
 | Jan 1, 2027 | 1.1 | Separate five-day paired weather trial across two watersheds | [First regional issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/07b09bd058d1a9100d6a0859a88c67fe3851ee02/regional) |
 | Jan 1, 2027 | 1.2 | Shared Transformer with paired weather inputs and seasonal evaluation | [First model issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/330b17f69f10455be8243aa8ed0868fbc0946203/shadow/1.2) |
+| Jan 1, 2027 | 1.3 | Three-river snow depletion trial and interval scoring | [First intervals](https://github.com/Justin-Daniels-G/public-data-lab/tree/01e637f869f72f91c43c96e9ac64a3bf0b08b3a6/runoff/1.3) |
 
 ## Seven-day study · Cache la Poudre River
 
