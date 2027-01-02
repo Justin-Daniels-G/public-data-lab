@@ -1,10 +1,10 @@
 # Headwaters · Colorado river forecasts
 
-[Explore four gauges](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Live weather scores](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) · [Replay a missed rise](studies) · [Colorado broadband](#colorado-broadband-subscriptions)
+In a 2024–25 replay across four Colorado gauges, boosted trees cut five-day mean absolute error by **11–37%** compared with repeating the last available daily flow. Ridge had lower error than trees at Fort Collins. The differences between trees and a single shared Transformer were uncertain at every gauge.
 
-I kept local boosted trees as the five-day baseline. They had lower mean absolute error at all four gauges in 2024–25. The shared Transformer led at Eagle and Roaring Fork in the 2026 sample, which contained no high-flow starts at the historical 90th percentile.
+[Compare the results](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#results) · [Explore the map](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Forecast log](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) · [Replay a missed rise](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#rises) · [Colorado broadband](#colorado-broadband-subscriptions)
 
-[Historical results](headwaters/pooled.json) use archived data. The [weather experiment](headwaters) began January 1, 2027 and compares forecasts with new USGS readings as they arrive. The [seven-day Poudre record](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#record) is a separate study.
+The [paired replay](studies/paired.md) uses 2,801 overlapping windows and accounts for the two-day reporting delay. The [daily trials](headwaters) track weather forecasts and the availability of yesterday’s reading in separate records. Each forecast must be saved before its target day. The [seven-day Poudre record](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#record) covers a different horizon.
 
 ## Colorado broadband subscriptions
 

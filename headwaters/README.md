@@ -2,13 +2,19 @@
 
 [Explore four watersheds](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Daily runs](https://github.com/Justin-Daniels-G/public-data-lab/actions/workflows/headwaters.yml) · [Regional archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/regional)
 
+**[Five-day results](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#results)** · In 2024–25, local trees reduced mean absolute error by 11–37% versus repeating the last reading. At Fort Collins, ridge scored 44.07 ft³/s and trees scored 46.15 on 711 overlapping windows. All four 95% intervals for the single Transformer’s error minus tree error include zero. See the [matched dates, thresholds and uncertainty estimates](../studies/paired.md).
+
+**[Forecast log](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor)** · The v1.6 weather study continues on its original schedule. The [v1.7 trial](field_trial.py) starts independently at each gauge on its first successful scheduled or manual issue. It records when the pipeline first sees each reading. A daily check cannot determine the exact publication time. The trial tracks persistence, ridge, trees, a single Transformer, a five-seed mean, a 50/50 tree–mean blend and trees using the previous day’s flow when available. The last method falls back to the original trees if that reading is missing.
+
+The log shows forecasts immediately. It opens aggregate comparisons after 30 distinct scored target dates per gauge. That display threshold alone cannot justify a model change. Assess independent runoff events, missed rises and false alarms separately.
+
 **[Revised historical comparison](../studies/calendar.md)** · Accounting for the two-day reporting delay at year boundaries leaves 723 seven-day test windows. Ridge still led the Transformer by about 16%. The original v1.0 and v1.4 results below document the experiments as launched.
 
 [What helped catch rapid rises?](../studies/rises.md) In a ten-year Poudre replay, adding yesterday’s flow cut average error by 8.6%. The first release time of each reading still needs verification. [Explore the gauge record](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#rises).
 
 ## When a forecast is withheld
 
-The [weather scorecard](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) can score an earlier forecast even if a new issue fails. Each gauge tracks first readings through two days before the run. When the combined feed is unavailable, the runoff job requests just the outstanding USGS date range. A missing reading stays overdue until it arrives. A missed forecast remains missing.
+The [forecast log](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) can score an earlier forecast even if a new issue fails. Each gauge tracks first readings through two days before the run. When the combined feed is unavailable, the runoff job requests just the outstanding USGS date range. A missing reading stays overdue until it arrives. A missed forecast remains missing.
 
 The five-day jobs check station, input schema, schedule and model version before grouping records. The paired jobs also verify the encoder and weather weights. An incompatible archive stops the affected job for review. New issues reference the same [dated runoff inputs](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/runoff/1.4) under each station’s snapshots folder. Weather records retain the daily outlook values used for inference. The [January 1 archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/ac54ad8e6a270b420fd40a3d537f13ad20137c7c) preserves launch inputs in regional for Poudre and Clear Creek and runoff/1.4 for Eagle and Roaring Fork.
 
@@ -27,11 +33,11 @@ These are local adaptations. The comparison measures the whole correction, inclu
 
 ### Monitoring new observations
 
-[Open the forecast monitor](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) · [Latest scores](https://github.com/Justin-Daniels-G/public-data-lab/blob/headwaters-data/weather/1.6/latest.json)
+[Open the forecast monitor](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) · [Latest weather issue and status](https://github.com/Justin-Daniels-G/public-data-lab/blob/headwaters-data/weather/1.6/latest.json)
 
 Each daily issue adds five targets per gauge. A prediction stays pending until its target date is at least two Denver calendar days old. Eligible targets without readings count as overdue. They enter the scores once an observation arrives. Missing values never count as zero error.
 
-The Research tab weights each matched prediction equally. The Monitor tab first averages absolute errors across all available leads for each target date, then averages those daily errors. This gives dates with fewer forecasts equal weight. The recent window covers the 30 calendar days ending at the observation cutoff. Lead-specific errors compare the same prediction horizons. Counts describe available evidence and cannot establish independent sample sizes.
+The Research tab weights each matched prediction equally. The Forecast log first averages absolute errors across all available leads for each target date, then averages those daily errors. This gives dates with fewer forecasts equal weight. The recent window covers the 30 calendar days ending at the observation cutoff. Lead-specific errors compare the same prediction horizons. Counts describe available evidence and cannot establish independent sample sizes.
 
 ### What counts as evidence
 
@@ -51,7 +57,7 @@ Run `python -m unittest discover` here. After the 1.5 issue exists, run `python 
 
 [Compare by forecast day](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#runoff) · [Paired issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/pooled/1.5) · [Backtest](pooled.json)
 
-One shared Transformer beat local boosted trees on the Eagle and Roaring Fork in 2026. Both gains held at all five leads. The trees won on all four rivers in 2024–25, so they remain the default. The table shows mean absolute error in ft³/s across overlapping five-day windows. Lower is better.
+One shared Transformer beat local boosted trees on the Eagle and Roaring Fork in 2026. Both gains held at all five leads. These are the original v1.5 point estimates. Use the [corrected comparison](../studies/paired.md) for the current calendar and uncertainty ranges. The table shows mean absolute error in ft³/s across overlapping five-day windows. Lower is better.
 
 | River | 2024–25 trees | Transformer | 2026 trees | Transformer |
 |---|---:|---:|---:|---:|
