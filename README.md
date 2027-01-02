@@ -6,7 +6,7 @@ In a 2024–25 replay across four Colorado gauges, boosted trees cut five-day me
 
 [Compare the results](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#results) · [Explore the map](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Forecast log](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) · [Replay a missed rise](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#rises) · [Colorado broadband](#colorado-broadband-subscriptions)
 
-The [paired replay](studies/paired.md) uses 2,801 overlapping windows and accounts for the two-day reporting delay. The [daily trials](headwaters) track weather forecasts, yesterday’s daily mean and morning observations in separate records. The live test will show which inputs actually arrive in time. Each forecast must be saved before its target day. The [seven-day Poudre record](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#record) covers a different horizon.
+The [paired replay](studies/paired.md) uses 2,801 overlapping windows and accounts for the two-day reporting delay. The [daily forecast](headwaters) uses morning trees as the primary model and scores eight alternatives on the same dates. If the morning readings are incomplete, it falls back to yesterday’s model, then to the original trees. The weather study retains its earlier record. The [seven-day Poudre record](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#record) covers a different horizon.
 
 ## Colorado broadband subscriptions
 

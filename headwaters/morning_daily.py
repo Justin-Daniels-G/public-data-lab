@@ -1,4 +1,4 @@
-"""Separate morning experiment, using only an issued trial and its dated snapshot."""
+"""Publish the primary forecast and eight comparisons against the same five targets."""
 from datetime import date, datetime, time, timezone
 import hashlib
 import os
@@ -17,7 +17,7 @@ from regional import MT
 from settlement import ERRORS
 
 VERSION = '1.0'
-NAMES = ('trees', 'fresh', 'repeat', 'morning')
+NAMES = ('morning', 'repeat', *trial.NAMES)
 HOURS = ('02', '08', '14')
 URL = 'https://api.waterdata.usgs.gov/ogcapi/v1/collections/continuous/items'
 
@@ -102,7 +102,8 @@ def validate(record, base, lock):
             or receipt['gauge'] != STATIONS[base['site']][0]
             or not datetime.fromisoformat(base['utc']) <= checked <= stamp
             or set(curves) != set(NAMES)
-            or any(curves[k] != base['curves'][k] for k in ('trees', 'fresh'))
+            or record['primary'] != 'morning' or record['dailyReceipt'] != base['receipt']
+            or any(curves[k] != base['curves'][k] for k in trial.NAMES)
             or any(len(v) != DAYS or not all(np.isfinite(x) and x >= 0 for x in v)
                    for v in curves.values())):
         raise ValueError('Incompatible morning issue')
@@ -132,7 +133,7 @@ def issue(source, base, day, lock):
         raise ValueError('Unexpected cutoff')
     receipt = probe(site, day)
     values = receipt['observation']
-    curves = {k: base['curves'][k] for k in ('trees', 'fresh')}
+    curves = dict(base['curves'])
     if values is None:
         curves['morning'] = curves['repeat'] = curves['fresh']
     else:
@@ -141,6 +142,7 @@ def issue(source, base, day, lock):
         curves['morning'] = pred[0].round(3).tolist()
         curves['repeat'] = [values[-1]] * DAYS
     record = dict(site=site, version=VERSION, issue=str(day), utc=now().isoformat(),
+                  primary='morning', dailyReceipt=base['receipt'],
                   cutoff=base['cutoff'], receipt=receipt, dates=base['dates'],
                   snapshot=base['snapshot'], fingerprint=lock, trialFingerprint=base['fingerprint'],
                   revision=os.getenv('GITHUB_SHA'), curves=curves)
@@ -186,12 +188,13 @@ def publish(folder):
         path = source / 'observations.json'
         stats = trial.score(records, read(path) if path.exists() else {}, today, names=NAMES)
         stats['morningUsed'] = stats.pop('freshUsed')
+        stats['priorUsed'] = sum(r['dailyReceipt']['observation'] is not None for r in records)
         sites[site] = dict(current=records[-1] if records else None,
                            start=records[0]['issue'] if records else None, **stats)
     check_clock(now(), today)
     write(root / 'latest.json', dict(version=VERSION, issue=str(today), sites=sites,
                                       fingerprint=lock, missing=missing))
-    print('Morning comparison', today, 'withheld', missing)
+    print('Five-day forecast', today, 'withheld', missing)
 
 
 if __name__ == '__main__':

@@ -2,6 +2,7 @@
 from hashlib import sha256
 
 import numpy as np
+from flow_log import log_flow as stable_log
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -26,8 +27,8 @@ def fingerprint():
 
 
 def augment(x, q, recent):
-    log_flow = np.log1p(recent)
-    return np.column_stack((x, log_flow, log_flow - np.log1p(q)))
+    log_flow = stable_log(recent)
+    return np.column_stack((x, log_flow, log_flow - stable_log(q)))
 
 
 def tree_flow(models, x, q):

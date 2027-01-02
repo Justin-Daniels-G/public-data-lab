@@ -2,6 +2,7 @@
 from hashlib import sha256
 
 import numpy as np
+from flow_log import log_flow as stable_log
 
 from contenders import fingerprint as trial_hash, tree_flow
 from frozen_fresh import load_fresh
@@ -23,8 +24,8 @@ def augment(x, q, samples):
             or not np.isfinite(samples).all() or not ((samples > 0) & (samples <= 100000)).all()
             or not np.isfinite(q).all() or (q < 0).any() or not np.isfinite(x).all()):
         raise ValueError('Incomplete morning inputs')
-    night, dawn, morning = np.log1p(samples).T
-    return np.column_stack((x, morning, morning - np.log1p(q), morning - dawn, morning - night))
+    night, dawn, morning = stable_log(samples).T
+    return np.column_stack((x, morning, morning - stable_log(q), morning - dawn, morning - night))
 
 
 def predict(site, x, q, samples):

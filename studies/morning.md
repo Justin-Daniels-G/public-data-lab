@@ -19,7 +19,7 @@ All three flow readings were present for 13,266 windows. For the other 853, both
 
 ## Frozen model for new dates
 
-The [separate prospective trial](../headwaters/morning_daily.py) uses one fixed fit per gauge and lead through December 31, 2022. I replayed those exact weights on the same [corrected calendar](calendar.md) as the prior-day trees. These results and the rolling refits above share some dates.
+The [primary five-day forecast](../headwaters/morning_daily.py) uses one fixed fit per gauge and lead through December 31, 2022. I replayed those exact weights on the same [corrected calendar](calendar.md) as the prior-day trees. These results and the rolling refits above share some dates.
 
 | Gauge | Targets | Three readings / forecasts | Original trees | Prior day | Repeat morning | Morning trees | Prior day minus morning trees, 95% range |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -42,7 +42,9 @@ Errors are in ft³/s. Positive differences favor the morning trees. Both Poudre 
 - [USGS continuous discharge](https://api.waterdata.usgs.gov/docs/ogcapi/migration/) adds 02, 08 and 14 UTC samples on the UTC issue date. The first is the previous evening in Colorado. The last is 7 a.m. MST or 8 a.m. MDT, 97 minutes before the scheduled run. These are instantaneous readings. Only daily means settle forecasts.
 - The added features are the log of one plus the last reading and its log differences from the daily cutoff and from six and twelve hours earlier. Each tree ensemble predicts the log change from the last sample, using the [original tree settings](../headwaters/melt.py). This comparison tests the full change in inputs, available training rows and forecast anchor together.
 - The [archive](inputs/morning/) contains flows in ft³/s for USGS 06752260, 06719505, 09070000 and 09085000, parameter 00060, statistic 00011. I retained finite positive values through 100,000 with no qualifier or only REVISED. Blanks stay missing. The archive dates are measurement times. Agency revisions and transmission delays prevent reconstructing exact historical availability.
-- Scheduled runs save the existing records first. The morning comparison then reads the dated trial and matching runoff snapshot, logs its own receipt, verifies the model fingerprint and publishes separately under `morning/1.0`. It never fills a missed date later. The log scores each distinct target date equally and shows method comparisons after 30 scored dates at the gauge.
+- The workflow saves the seven daily controls under `trial/1.7`, then verifies the dated runoff snapshot and frozen model fingerprint. It publishes one comparison under `morning/1.0` with the morning trees marked as primary, the morning persistence rule and the seven daily controls. All nine methods share target dates and scores include fallback days. It never fills a missed date later. The log scores each distinct target date equally and shows method comparisons after 30 scored dates at the gauge.
+
+The frozen tree files store exact numeric splits. At some split points, two CPU implementations of the logarithm differed in the last binary digit and sent an observation to different leaves. [The input transformation](../headwaters/flow_log.py) now evaluates the logarithm at 60 decimal digits before converting to a float. The published replay values and model weights are unchanged.
 
 ## Does it catch the first rise?
 

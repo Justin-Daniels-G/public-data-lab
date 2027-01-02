@@ -175,11 +175,11 @@ body:has(.atlas) .drawing{width:min(57%,810px)}
 .big17 small{letter-spacing:0;white-space:nowrap}
 #library19{padding-top:20px}#library19 label{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
 #results19 h2{margin:18px 0 10px}#results19 h3{font-size:clamp(23px,2.3vw,33px);line-height:1.15;margin:12px 0}
-#results19 p,#trial19 p,#morningLive p{max-width:78ch;margin:10px 0}.paired19{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:5%;margin:32px 0}
+#trial19 tbody tr:first-child{font-weight:bold;color:var(--water)}#weatherArchive summary,#originalRanges summary{cursor:pointer;color:var(--water);font-weight:bold}#results19 p,#trial19 p{max-width:78ch;margin:10px 0}.paired19{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:5%;margin:32px 0}
 .choices19{display:flex;gap:8px;flex-wrap:wrap}#results19 .line{gap:12px;flex-wrap:wrap}
 .bars19{margin:18px 0 20px}.maeRow{display:grid;grid-template-columns:150px minmax(20px,1fr) 59px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--edge);font-size:15px}
 .maeRow div{background:#e3ece7}.maeRow i{display:block;height:14px;background:#57918d}.tree19 i{background:var(--warm)}.tree19{font-weight:700}.maeRow b{text-align:right;font-variant-numeric:tabular-nums}
-.rise19,#trial19,#morningLive{border-top:1px solid var(--edge);padding:24px 0;margin-top:26px}
+.rise19,#trial19{border-top:1px solid var(--edge);padding:24px 0;margin-top:26px}
 .overflow19{max-width:100%;overflow-x:auto}.overflow19 table{white-space:nowrap}
 #results19 table{font-size:14px}#results19 td,#results19 th{padding:9px 4px}
 #results19 .note{font-size:14px}.runstory a{color:#ffcc98;display:inline-block;margin-top:10px}
@@ -3287,16 +3287,16 @@ const runArchive={
  eagle:['Eagle River','Gypsum','Vail Mountain','09070000','842'],
  roaring:['Roaring Fork','Glenwood Springs','Schofield Pass','09085000','737']
 }
-let runs=launch, runStatus='Saved issue', chosen='poudre', horizon=0, variant='Boosted trees', segment='All', era='2026'
-function forecastBand(c){
- const series=c.models[variant], other=c.models[variant==='Standard'?'Boosted trees':'Standard'].flow
+let showReference=false, runs=launch, runStatus='Saved issue', chosen='poudre', horizon=0, variant='Boosted trees', segment='All', era='2026'
+function forecastBand(c,points=null){
+ const series=points?{lower:points.flow,upper:points.flow,flow:points.flow}:c.models[variant], other=points?points.other:c.models[variant==='Standard'?'Boosted trees':'Standard'].flow
  const [min,max]=axis19(Math.max(0,Math.min(...series.lower,...other)*.93),Math.max(1,Math.max(...series.upper,...other)*1.06))
  const x=i=>64+128*i, y=v=>194-171*(v-min)/(max-min)
  const pts=a=>a.map((v,i)=>x(i)+','+y(v))
  const line=(a,color)=>'<polyline stroke="'+color+'" stroke-width="3.5" fill="none" points="'+pts(a).join(' ')+'"/>'+a.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===horizon?8:5)+'" fill="'+color+'" stroke="#fff" stroke-width="2"/>').join('')
- return '<svg class="wxplot" viewBox="0 0 640 215" role="img" aria-label="Estimated daily flow and 80% target range. Select a day for exact bounds.">'+
+ return '<svg class="wxplot" viewBox="0 0 640 215" role="img" aria-label="'+(points?'Primary and original five-day flow forecasts. Select a day for values.':'Estimated daily flow and 80% target range. Select a day for exact bounds.')+'">'+
  [0,.25,.5,.75,1].map(t=>{const v=min+(max-min)*t;return '<path d="M59 '+y(v)+'H616" stroke="#c1d0c9"/><text fill="#455e60" x="52" y="'+(y(v)+6)+'" text-anchor="end" font-size="16">'+Number(v.toFixed(1))+'</text>'}).join('')+
- '<polygon points="'+pts(series.upper).concat(pts(series.lower).reverse()).join(' ')+'" fill="#89d2c2" fill-opacity=".55"/>'+
+ (points?'':'<polygon points="'+pts(series.upper).concat(pts(series.lower).reverse()).join(' ')+'" fill="#89d2c2" fill-opacity=".55"/>')+
  '<path stroke="#006e78" stroke-width="1.8" stroke-dasharray="5 4" d="M'+x(horizon)+' 6V211"/>'+
  line(other,'#b44d1f')+line(series.flow,'#006e78')+'</svg>'
 }
@@ -3318,7 +3318,7 @@ function pairedPanel15(){
  <div><div class="label">Daily comparison · ${gauges[chosen][0]}</div><h3>Forecasts for the same dates</h3>
  ${c?`<p>${pairedFeed15.missing?.includes(chosen)?'Withheld · last issue':pairedLabel15} · ${date(c.issue,true)} · flow in ft³/s</p>${table(['Target','Trees','Transformer'],c.dates.map((d,i)=>[date(d),fmt(c.trees[i]),fmt(c.shared[i])]))}
  <div class="callout">${site.pairs?'Mean absolute error across '+site.pairs+' matched predictions · Trees '+fmt(site.mae[0])+' · Transformer '+fmt(site.mae[1])+' ft³/s':'Waiting for gauge readings to score the first paired forecasts.'}</div>`:'<p>Paired forecast unavailable for this gauge.</p>'}
- <p class="note">The trees remain the default. The 2024–25 comparison leaves the ranking uncertain. <a href="#results">See the corrected dates and uncertainty ranges.</a> The daily comparison uses the same target dates and first recorded observations for both models.</p>
+ <p class="note">These original trees are the baseline. The 2024–25 comparison leaves the ranking uncertain. <a href="#results">See the corrected dates and uncertainty ranges.</a> The daily comparison uses the same target dates and first recorded observations for both models.</p>
  <div class="actions"><a href="${repo}/tree/headwaters-data/pooled/1.5/${chosen}/issues">Daily records ↗</a><a href="${repo}/blob/main/headwaters/pooled.py">Training code ↗</a></div></div></div></section>`
 }
 if(location.protocol.startsWith('http'))fetch(raw+'pooled/1.5/latest.json',{cache:'no-store',signal:AbortSignal.timeout(18000)})
@@ -3335,9 +3335,11 @@ function runoff(){
  const sel=c?.models[variant], other=variant==='Standard'?'Boosted trees':'Standard',last=c?.recent.at(-1)
  const sample=runArchive[chosen].runs[era][segment], stats=sample.models[variant], baseline=sample.models.Standard, rival=sample.models[other],fixed=sample.fixedCandidates[variant]
  const years=waterYears.filter(r=>r.site===chosen)
+ const primary=latestFor(chosen)
+ if(primary)siteStatus(primary,'Primary forecast',false)
  const forecast=c?`<small>${town} · Readings through ${date(c.cutoff,true)}</small>
  <div class="readings"><div><small>River flow</small><div class="number">${fmt(last[1])}<span> ft³/s</span></div></div><div><small>Snow water</small><div class="number">${fmt(last[2])}<span> in</span></div></div><div><small>7-day snow change</small><div class="number">${fmt(last[2]-c.recent.at(-8)[2])}<span> in</span></div></div></div>
- <div class="line"><h3>Five-day flow</h3>${pick('methodChoice','Forecast method',['Boosted trees','Blend','Standard','Snow-aware'].map(k=>[k,k]),variant)}</div>
+ <div class="line"><h3>Original five-day forecasts</h3>${pick('methodChoice','Forecast method',['Boosted trees','Blend','Standard','Snow-aware'].map(k=>[k,k]),variant)}</div>
  <div class="key">${key('#006e78',variant)}${key('#b44d1f',other)}${key('#b5e0d4','80% target range','square')}</div>
  ${forecastBand(c)}
  <div class="wxrow">${c.dates.map((t,i)=>'<button data-lead="'+i+'" aria-pressed="'+(i===horizon)+'">'+date(t)+'<b>'+fmt(sel.flow[i])+'</b><small>ft³/s</small></button>').join('')}</div>
@@ -3347,11 +3349,12 @@ function runoff(){
  <div class="maplegend"><span><i>▲</i> Snow station</span><span>● River gauge</span><span style="color:#145e79">━ Main channel</span></div>
  <div class="note">Select a shaded basin to compare forecasts. Terrain and upstream drainage from <a href="https://api.water.usgs.gov/docs/nldi/basin/">USGS NLDI</a> and <a href="https://www.usgs.gov/3d-elevation-program">3DEP</a>.</div>
  <div class="actions"><a href="https://waterdata.usgs.gov/monitoring-location/USGS-${site}/">${town} gauge ↗</a><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=${sntl}">${station} snow station ↗</a></div>
- <div class="runstory"><div class="label">2017–26 water years · ${town}</div><b>${medianGain(years)}% lower error</b><div>Median improvement from using morning readings instead of yesterday’s mean in a historical replay. The map still shows the original forecast.</div><a href="#results">Compare the models →</a></div>
+ <div class="runstory"><div class="label">2017–26 water years · ${town}</div><b>${medianGain(years)}% lower error</b><div>Median improvement from using morning readings instead of yesterday’s mean in a historical replay.</div><a href="#results">Compare the models →</a></div>
  </div><section>
- <div class="line"><div class="label">Colorado · Runoff study</div><a class="cta" href="#research">Weather test →</a></div>
+ <div class="line"><div class="label">Colorado · Daily forecast</div><a class="cta" href="#research">Weather test →</a></div>
  <div class="riverpick">${['Poudre','Clear Creek','Eagle','Roaring Fork'].map((v,i)=>'<button data-river="'+Object.keys(gauges)[i]+'" aria-pressed="'+(Object.keys(gauges)[i]===chosen)+'">'+v+'</button>').join('')}</div>
- <h2>${name}</h2>${forecast}</section></div>
+ <h2>${name}</h2>${primaryForecast(primary)}
+ ${primary?`<details class="fine" id="originalRanges" ${showReference?'open':''}><summary>Original models and their 80% ranges</summary><p>These ranges apply only to the original models below. The primary forecast is a point estimate.</p>${forecast}</details>`:forecast}</section></div>
  ${pairedPanel15()}<hr class="split"><div class="meltCompare"><section>
  <div class="label">Original v1.4 test · ${town}</div><h3>Which method had less error?</h3>
  <p>Standard and Snow-aware each use 40 similar days. Boosted trees learn how flow changes over time. Blend averages the trees and Standard. All four models see the same historical dates.</p>
@@ -3375,6 +3378,8 @@ function runoff(){
   if(b.tagName==='SELECT')b.onchange=handler;else b.onclick=handler})
  }
  change('[data-river]',b=>chosen=basin16=b.dataset.river)
+ if($('originalRanges'))$('originalRanges').ontoggle=e=>{if(e.target.isConnected)showReference=e.target.open}
+ change('[data-primarylead]',b=>horizon=+b.dataset.primarylead)
  change('[data-lead]',b=>horizon=+b.dataset.lead)
  change('#pairedPeriod15',b=>pairedPeriod15=b.value)
  change('#methodChoice',b=>variant=b.value)
@@ -3463,16 +3468,18 @@ function monitor(){
  const names=['Poudre','Clear Creek','Eagle','Roaring Fork']
  const waiting=Object.values(wx16.sites).reduce((n,x)=>n+x.monitor.pending,0)
  const rows=Object.keys(gauges).map((k,i)=>{
-  const v=wx16.sites[k]?.monitor
-  return '<button data-study="'+k+'" aria-pressed="'+(basin16===k)+'"><b>'+names[i]+'</b><span>'+(v?(v.dates?v.dates+' dates scored':v.pending+' pending'):'Issue withheld')+'</span></button>'
+  const v=morningLive?.sites[k]
+  return '<button data-study="'+k+'" aria-pressed="'+(basin16===k)+'"><b>'+names[i]+'</b><span>'+(v?(v.dates?v.dates+' dates scored':v.pending+' pending'):'Five days')+'</span></button>'
  }).join('')
  const timeline=c?c.dates.map((t,i)=>'<div><small>Day '+(i+1)+'</small><strong>'+date(t)+'</strong><span>'+date(new Date(Date.parse(t+'T12:00:00Z')+172800000).toISOString().slice(0,10))+'</span></div>').join(''):''
  $('main').innerHTML=`<article id="watch18">
- <div class="line"><span class="label">Four gauges · Weather, daily flow and morning readings</span><a href="#research">Explore the experiment →</a></div>
+ <div class="line"><span class="label">Four gauges · Five daily means per forecast</span><a href="#research">Weather study →</a></div>
  <h2>Forecast log</h2>
- <p class="pending19">${waiting?waiting+' daily targets awaiting observations':'No upcoming checks'} · Weather trial v1.6</p>
- <p>Choose a gauge to inspect five-day forecasts. Each trial starts with its own first published forecast. <a href="#trial19" id="jumpTrial">Daily flow</a> · <a href="#morningLive" id="jumpMorning">Morning readings</a></p>
+ <p>Morning trees are the primary forecast. When a morning reading is missing, the model uses trees with yesterday’s mean, then the original trees if that mean is also missing.</p>
  <div class="rivers18">${rows}</div>
+ <section id="trial19">${fieldPanel()}</section>
+ <details class="fine" id="weatherArchive"><summary>Earlier weather study · v1.6</summary>
+ <p class="pending19">${waiting?waiting+' daily targets awaiting observations':'No upcoming checks'} · Weather study v1.6</p>
  ${issueNotice(s)}
  ${m?`<section class="board18">
  <div><div class="label">${gauges[basin16][0]} · ${gauges[basin16][1]}</div>
@@ -3491,9 +3498,11 @@ function monitor(){
  <p class="note">Mean absolute error in ft³/s. Lower is better. We average errors within each target date first, so a day with five forecasts gets the same weight as a day with one. The 30-day window ends at the cutoff.</p>
  </section><section><h3>Error by forecast day</h3>
  ${table(['Lead','Pairs',...cols.slice(2)],m.leads.map((a,i)=>modelRow('Day '+(i+1),a.n,a.mae)))}
- <p class="note">Each pair compares models at the same lead and target. Overlapping forecasts share observations. The trees remain the default while evidence accumulates across seasons.</p></section></div>`}`:'<p class="callout">No current comparison for this gauge. Check the daily run for withheld inputs.</p>'}
- <div class="actions"><a href="${repo}/tree/headwaters-data/weather/1.6/${basin16}/issues">Dated forecasts ↗</a><a href="${repo}/actions/workflows/headwaters.yml">Daily runs ↗</a><a href="${repo}/blob/main/headwaters/weather_daily.py">Scoring code ↗</a></div><section id="trial19">${fieldPanel()}</section><section id="morningLive">${morningPanel()}</section></article>`
- for(const id of ['jumpTrial','jumpMorning'])$(id).onclick=e=>{e.preventDefault();$(e.currentTarget.hash.slice(1)).scrollIntoView()}
+ <p class="note">Each pair compares models at the same lead and target. Overlapping forecasts share observations. This older weather study retains its own dates and scores.</p></section></div>`}`:'<p class="callout">No current comparison for this gauge. Check the daily run for withheld inputs.</p>'}
+ <div class="actions"><a href="${repo}/tree/headwaters-data/weather/1.6/${basin16}/issues">Dated forecasts ↗</a><a href="${repo}/actions/workflows/headwaters.yml">Daily runs ↗</a><a href="${repo}/blob/main/headwaters/weather_daily.py">Scoring code ↗</a></div></details></article>`
+ const active=morningLive?.sites[basin16]?.current
+ $('status').textContent=active?(latestFor(basin16)?'Primary forecast':'Last comparison')+' · '+date(active.issue,true):'Five-day forecast log'
+ $('status').classList.toggle('alert',!!active&&(!latestFor(basin16)||Date.now()>=Date.parse(active.issue+'T17:00:00Z')+86400000))
  document.querySelectorAll('[data-study]').forEach(b=>b.onclick=()=>{chosen=basin16=b.dataset.study;monitor();document.querySelector('[data-study="'+basin16+'"]').focus({preventScroll:true})})
 }
 
@@ -3623,7 +3632,7 @@ function rises(){
 const paired17=JSON.parse($('pairedData').textContent)
 const methods17={persistence:'Repeat last flow',ridge:'Ridge',trees:'Local trees',shared:'Single Transformer',ensemble:'Five-seed mean',blend:'Trees + five seeds',fresh:'Trees + yesterday'}
 const stations17=['Poudre','Clear Creek','Eagle','Roaring Fork']
-let period19='2024',lead19=-1,field17=null,fieldState='Checking the separate trial record…'
+let period19='2024',lead19=-1,field17=null
 const morningData=JSON.parse($('morningData').textContent)
 const waterYears=JSON.parse($('rollingData').textContent)
 const morningNames={trees:'Original trees',fresh:'Trees + yesterday',repeat:'Repeat morning flow',morning:'Morning trees'}
@@ -3672,24 +3681,53 @@ function earlyResults(){
  <a href="${repo}/blob/main/studies/onsets.md">Timing audit for the seven daily methods ↗</a></section>`
 }
 let morningLive=null,morningState='Checking for a published morning forecast…'
-function morningPanel(){
- const site=morningLive?.sites[basin16],c=site?.current
- const title='<div class="label">Morning trial · v1.0</div><h3>What did the gauge report before the run?</h3>'
- const links=`<div class="actions"><a href="${repo}/blob/main/studies/morning.md">Morning study ↗</a><a href="#results">Compare historical errors →</a></div>`
- if(!c)return title+'<p>'+(morningLive?'No valid morning forecast for this gauge yet.':morningState)+'</p>'+links
- const r=c.receipt,keys=Object.keys(morningNames)
- const reason={rejected:'The readings failed validation.',missing:'One or more readings were missing.',unavailable:'The request failed.'}
- return title+`<p>${Date.now()>=Date.parse(c.issue+'T17:00:00Z')+86400000?'Past issue. ':''}${morningLive.missing.includes(basin16)?'Latest forecast withheld. Showing the last valid issue. ':''}${gauges[basin16][1]} · First issue ${date(site.start,true)} · ${site.morningUsed} of ${site.issues} issues used all three readings · ${site.dates} scored dates · ${site.pending} pending · ${site.overdue} overdue.</p>
- <p><b>${date(c.issue,true)}</b> · ${r.observation?'At 02, 08 and 14 UTC, flow was '+r.observation.map(fmt).join(', ')+' ft³/s, respectively.':reason[r.state]+' Both morning methods used the prior-day forecast.'} Checked at ${esc(r.checked.slice(11,19))} UTC.</p>
- <div class="overflow19">${table(['Forecast · ft³/s',...c.dates.map(d=>date(d))],keys.map(k=>[morningNames[k],...c.curves[k].map(fmt)]))}</div>
- ${site.dates>=30?`<h3>Mean absolute error · ft³/s</h3><div class="overflow19">${table(['Method','All dates',...site.leads.map((_,i)=>'Day '+(i+1))],keys.map(k=>[morningNames[k],fmt(site.mae[k]),...site.leads.map(l=>fmt(l.mae?.[k]))]))}</div>`:'<p class="note">Error comparisons open after 30 distinct scored dates at this gauge.</p>'}
- <a href="${repo}/tree/headwaters-data/morning/1.0/${basin16}/issues">Dated morning forecasts ↗</a>${links}`
+const scoreNames={morning:'Morning trees · Primary',fresh:'Trees + yesterday',trees:'Original trees',repeat:'Repeat morning flow',persistence:'Repeat daily flow (2-day lag)',ridge:'Ridge',shared:'Single Transformer',ensemble:'Five-seed Transformer',blend:'Trees + five seeds'}
+function latestFor(site){
+ const record=morningLive?.sites[site]?.current
+ const newest=[runs.sites[site]?.current?.issue,field17?.sites[site]?.current?.issue,morningLive?.issue].filter(Boolean).sort().pop()
+ return record&&record.issue>=newest&&!morningLive.missing.includes(site)?record:null
+}
+function methodUsed(c){
+ return c.receipt.observation?'Morning trees':c.dailyReceipt.observation?'Fallback · Trees with yesterday’s flow':'Fallback · Original trees'
+}
+function primaryForecast(record){
+ if(!record)return `<p class="callout"><b>Primary forecast · Morning trees</b><br>${morningLive?'No matching primary forecast for this issue.':morningState} The chart below shows the original model comparison.</p>`
+ const flow=record.curves.morning,baseline=record.curves.trees
+ return `<div id="primaryForecast">
+ <div class="label">Primary forecast · Issued ${date(record.issue,true)}</div>
+ <h3>${methodUsed(record)}</h3>
+ <p>${record.receipt.observation?'At 14 UTC, the gauge read '+fmt(record.receipt.observation[2])+' ft³/s.':'The three required readings were unavailable.'} The forecast covers the next five daily means.</p>
+ <div class="key">${key('#006e78','Primary forecast')}${key('#b44d1f','Original trees')}</div>
+ ${forecastBand(null,{flow,other:baseline})}
+ <div class="wxrow">${record.dates.map((t,i)=>'<button data-primarylead="'+i+'" aria-pressed="'+(i===horizon)+'">'+date(t)+'<b>'+fmt(flow[i])+'</b><small>ft³/s</small></button>').join('')}</div>
+ <p class="intervalNote">${date(record.dates[horizon])} · Primary ${fmt(flow[horizon])} ft³/s · Original trees ${fmt(baseline[horizon])} ft³/s. <a href="#monitor">See all nine forecasts →</a></p>
+ </div>`
+}
+function fieldPanel(){
+ const site=morningLive?.sites[basin16],c=site?.current,base=field17?.sites[basin16]?.current
+ const title='<div class="label">Five-day comparison · '+gauges[basin16][0]+' at '+gauges[basin16][1]+'</div><h3>Morning trees and eight alternatives</h3>'
+ const links=`<div class="actions"><a href="${repo}/blob/main/studies/morning.md">Forecast method ↗</a><a href="${repo}/actions/workflows/headwaters.yml">Daily runs ↗</a><a href="#results">Historical results →</a></div>`
+ if(!c)return title+'<p>'+(morningLive?'No primary forecast for this gauge yet.':morningState)+'</p>'+(base?'<p>Daily inputs saved for '+date(base.issue,true)+'. The primary forecast is pending or withheld.</p>':'')+links
+ const receipt=c.receipt,prior=c.dailyReceipt,keys=Object.keys(scoreNames)
+ const reason={rejected:'The morning readings failed validation.',missing:'One or more morning readings were missing.',unavailable:'The morning request failed.'}
+ return title+`<p>${latestFor(basin16)&&Date.now()<Date.parse(c.issue+'T17:00:00Z')+86400000?'':'Showing the last complete comparison. '}<strong>${date(c.issue,true)} · ${methodUsed(c)}</strong></p>
+ <p>${receipt.observation?'Flow at 02, 08 and 14 UTC was '+receipt.observation.map(fmt).join(', ')+' ft³/s, respectively.':reason[receipt.state]+' Both morning methods used the same fallback.'} ${prior.observation?'Yesterday’s mean was '+fmt(prior.observation.flow)+' ft³/s.':prior.state==='unavailable'?'The daily request failed.':'Yesterday’s mean was unavailable.'}</p>
+ <div class="overflow19">${table(['Forecast · ft³/s',...c.dates.map(d=>date(d))],keys.map(k=>[scoreNames[k],...c.curves[k].map(fmt)]))}</div>
+ <p>Since ${date(site.start,true)} · ${site.issues} issues · ${site.dates} scored dates · ${site.pending} pending · ${site.overdue} overdue.</p>
+ ${site.dates>=30?`<h3>Mean absolute error · ft³/s</h3><div class="overflow19">${table(['Method','All dates',...site.leads.map((_,i)=>'Day '+(i+1))],keys.map(k=>[scoreNames[k],fmt(site.mae[k]),...site.leads.map(l=>fmt(l.mae?.[k]))]))}</div>`:'<p class="note">Error comparisons open after 30 distinct scored dates here. Every method is scored on the same dates.</p>'}
+ <details><summary>Data availability and dated records</summary><p>All three readings were available on ${site.morningUsed} of ${site.issues} issues. Yesterday’s mean was available on ${site.priorUsed}. Morning readings checked at ${esc(receipt.checked.slice(11,19))} UTC. ${prior.observation?'Yesterday’s mean first seen at '+esc(prior.observation.received.slice(11,19))+' UTC.':''}</p>
+ <p>The pipeline saves the seven daily controls first, then adds the two morning forecasts. The scores here use complete comparisons only.</p>
+ <a href="${repo}/tree/headwaters-data/morning/1.0/${basin16}/issues">All nine forecasts ↗</a> · <a href="${repo}/tree/headwaters-data/trial/1.7/${basin16}/issues">Daily inputs and controls ↗</a></details>${links}`
+}
+function refreshComparison(){
+ if($('watch18'))monitor()
+ if($('rmap'))runoff()
 }
 async function loadMorning(){
- if(!location.protocol.startsWith('http')){morningState='Open the hosted forecast log to see the separate morning trial.';return}
+ if(!location.protocol.startsWith('http')){morningState='Open the hosted site for the primary forecast.';return}
  try{
   const r=await fetch(raw+'morning/1.0/latest.json',{cache:'no-store',signal:AbortSignal.timeout(16000)})
-  if(r.status===404){morningState='Awaiting the first published morning forecast. This trial starts on its own first issue.';return}
+  if(r.status===404){morningState='Awaiting the first scheduled forecast.';return}
   if(!r.ok)throw Error()
   const data=await r.json()
   if(data.version!=='1.0'||data.fingerprint!==morningData.fingerprint||!Array.isArray(data.missing))throw Error()
@@ -3700,11 +3738,11 @@ async function loadMorning(){
      c.dates.length!==5||(!data.missing.includes(key)&&c.issue!==data.issue)||
      !['ok','rejected','missing','unavailable'].includes(c.receipt.state)||
      (c.receipt.state==='ok'?(c.receipt.observation.length!==3||!c.receipt.observation.every(Number.isFinite)):c.receipt.observation!==null)||
-     Object.keys(morningNames).some(k=>c.curves[k].length!==5||!c.curves[k].every(Number.isFinite)))throw Error()
+     c.primary!=='morning'||!c.dailyReceipt||Object.keys(scoreNames).some(k=>c.curves[k].length!==5||!c.curves[k].every(v=>Number.isFinite(v)&&v>=0)))throw Error()
   }
   morningLive=data
- }catch{morningLive=null;morningState='Morning feed unavailable. Check the daily runs for the latest publication.'}
- finally{if($('morningLive'))$('morningLive').innerHTML=morningPanel()}
+ }catch{morningLive=null;morningState='Primary forecast unavailable. Check the daily runs for the latest publication.'}
+ finally{refreshComparison()}
 }
 function results(){
  const r=paired17.sites[chosen][period19], m=r.models
@@ -3762,31 +3800,18 @@ function results(){
  $('year19').onchange=e=>{period19=e.target.value;results();$('year19').focus({preventScroll:true})}
  $('lead19').onchange=e=>{lead19=+e.target.value;results();$('lead19').focus({preventScroll:true})}
 }
-function fieldPanel(){
- const site=field17?.sites[basin16],issue=site?.current
- const label='<div class="label">Separate trial · v1.7</div><h3>Does yesterday’s reading help?</h3>'
- const links=`<div class="actions"><a href="${repo}/blob/main/studies/paired.md">Trial design ↗</a><a href="#results">Historical comparison →</a></div>`
- if(!issue)return label+'<p>'+(field17?'No valid trial forecast for this gauge yet.':fieldState)+'</p>'+links
- const when=issue.receipt,reading=when.observation
- const methods=Object.keys(methods17)
- return label+`<p>${Date.now()>=Date.parse(issue.issue+'T17:00:00Z')+86400000?'Past issue. ':''}${field17.missing.includes(basin16)?'Latest issue withheld. Showing the last valid issue. ':''}${gauges[basin16][1]} · First issue ${date(site.start,true)} · ${site.issues} issued · ${site.freshUsed} with yesterday’s flow · ${site.dates} scored dates · ${site.pending} pending · ${site.overdue} overdue.</p>
- <p><strong>${date(issue.issue,true)}</strong> · ${reading?fmt(reading.flow)+' ft³/s for '+date(when.day)+', first seen at '+esc(reading.received.slice(11,19))+' UTC.':(when.state==='unavailable'?'The daily request failed.':'Yesterday’s reading was absent.')+' The prior-day forecast used the original trees.'}</p>
- <div class="overflow19">${table(['Forecast',...issue.dates.map(d=>date(d))],methods.map(k=>[methods17[k],...issue.curves[k].map(fmt)]))}</div>
- <p class="note">Daily flow in ft³/s. The trial keeps its own launch date and does not backfill earlier issues.</p>
- ${site.dates>=30?`<h3>Mean absolute error · ft³/s</h3><div class="overflow19">${table(['Method','All dates',...site.leads.map((_,i)=>'Day '+(i+1))],methods.map(k=>[methods17[k],fmt(site.mae[k]),...site.leads.map(l=>fmt(l.mae?.[k]))]))}</div>`:'<p class="note">Error comparisons open after 30 distinct scored dates at this gauge.</p>'}${links}`
-}
 function loadTrial(){
- if(!location.protocol.startsWith('http')){fieldState='Open the hosted forecast log for new trial records. This offline copy preserves the original weather issue.';return}
+ if(!location.protocol.startsWith('http'))return
  fetch(raw+'trial/1.7/latest.json',{cache:'no-store',signal:AbortSignal.timeout(16000)})
- .then(r=>{if(r.status===404){fieldState='Awaiting the first published trial issue. The original weather record continues separately.';return null}if(!r.ok)throw Error();return r.json()})
+ .then(r=>{if(r.status===404)return null;if(!r.ok)throw Error();return r.json()})
  .then(v=>{
   if(v && (v.version!=='1.7'||v.fingerprint!==paired17.fingerprint||!Array.isArray(v.missing)||Object.keys(gauges).some(k=>{
    const s=v.sites[k],c=s?.current
    return !s||(!c&&!v.missing.includes(k))||(c&&(c.site!==k||c.version!=='1.7'||c.fingerprint!==v.fingerprint||c.dates.length!==5||(!v.missing.includes(k)&&c.issue!==v.issue)||Object.keys(methods17).some(key=>c.curves[key].length!==5||!c.curves[key].every(Number.isFinite))))
   })))throw Error()
   field17=v
- }).catch(()=>{field17=null;fieldState='Trial feed unavailable. Check the daily runs for the latest publication.'})
- .finally(()=>{if($('trial19'))$('trial19').innerHTML=fieldPanel()})
+ }).catch(()=>{field17=null})
+ .finally(refreshComparison)
 }
 function axis19(low,high){
  const unit=Math.pow(10,Math.floor(Math.log10(Math.max(.001,high-low)/4)))

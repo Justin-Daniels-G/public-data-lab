@@ -10,6 +10,7 @@ import numpy as np
 from daily import read, reconcile, write
 from feeds import DAY, START, csv_text, download, get, read_csv
 from freeze import load
+from flow_log import log_flow
 from models import ROOT, predict, reference, samples
 
 MT = ZoneInfo("America/Denver")
@@ -87,7 +88,7 @@ def matrix(rows, *, start=START):
         if r[0].endswith("10-01"):
             rain[i] = precip[i]
     phase = (np.arange(len(rows)) + (start - START).days) * 2 * np.pi / 365.2425
-    logq = np.log1p(q)
+    logq = log_flow(q)
 
     def mean(v, n):
         return np.convolve(v, np.ones(n) / n, "full")[: len(v)]

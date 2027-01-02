@@ -6,9 +6,11 @@
 
 **[Five-day results](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#results)** · In 2024–25, local trees reduced mean absolute error by 28–37% at three gauges versus repeating the last reading. The Poudre gain was smaller and less certain. At Fort Collins, ridge scored 44.07 ft³/s and trees scored 46.15 on 711 overlapping windows. All four 95% intervals for the single Transformer’s error minus tree error include zero. See the [matched dates, thresholds and uncertainty estimates](../studies/paired.md).
 
-**[Forecast log](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor)** · The v1.6 weather study continues on its original schedule. The [v1.7 trial](field_trial.py) starts independently at each gauge on its first successful scheduled or manual issue. It records when the pipeline first sees each reading. A daily check cannot determine the exact publication time. The trial tracks persistence, ridge, trees, a single Transformer, a five-seed mean, a 50/50 tree–mean blend and trees using the previous day’s flow when available. The last method falls back to the original trees if that reading is missing.
+**[Primary five-day forecast](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor)** · I chose the morning trees for the daily mean at each of four gauges and five leads. The forecast uses three instantaneous readings ending at 14 UTC. Missing or invalid observations trigger a fixed fallback to trees with yesterday’s daily mean, then to the original trees if yesterday’s mean is unavailable. The first scheduled forecast starts the record. The point forecast has no calibrated range yet. The original comparison retains its own 80% ranges.
 
-The [morning trial](morning_daily.py) runs after the primary forecasts are saved. It reads a dated v1.7 issue and checks three USGS continuous discharge samples ending at 14 UTC. The [fixed trees](morning_model.py) were trained only on targets through 2022. If any sample is absent or rejected, the morning model and the comparison that repeats the latest flow both use the v1.7 prior-day curve. The trial keeps its own launch date and scores only its own forecasts. [Early crossing checks](../studies/onsets.md) distinguish detection from advance notice.
+The [forecast log](morning_daily.py) scores all nine methods together on the same issue dates and targets. It compares the primary forecast with repeating morning flow and seven daily controls. Those are daily persistence from two days before issue, ridge, original trees, one Transformer, the five-seed mean, its equal-weight blend with trees and trees with yesterday’s mean. Each target date receives equal weight. Keep the five-seed mean as a check on rapid rises. It [caught more crossings](../studies/onsets.md) but also raised more false alarms.
+
+Two steps protect the record. The workflow saves the [daily controls and receipts](field_trial.py) first, then writes the complete nine-method forecast. Both steps verify the same dated runoff snapshot. The daily check records when the pipeline first sees a reading. It cannot determine the precise upstream release time. The older v1.6 weather comparison retains its original dates.
 
 The log shows forecasts immediately. It opens aggregate comparisons after 30 distinct scored target dates per gauge. That display threshold alone cannot justify a model change. Assess independent runoff events, missed rises and false alarms separately.
 
@@ -190,7 +192,7 @@ Run `python regional.py` for the frozen comparison and `python regional.py ../bu
 | Jan 1, 2027 | 1.5 | Shared four-river Transformer versus local boosted trees | [First paired issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/88ba331f3d7f841afcaeff81011a2cf17639caa5/pooled/1.5) |
 | Jan 1, 2027 | 1.6 | Weather cross-attention and high-flow diagnostics | [First weather issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/a06683ece19a6a52436894a696cfad30a37f7f15/weather/1.6) |
 
-The [v1.7 daily comparison](../studies/paired.md) and [morning comparison](../studies/morning.md) each start with their first successful issue at each gauge. The [forecast log](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) shows these dates separately.
+The primary comparison uses [seven daily controls](../studies/paired.md) from `trial/1.7` and two [morning forecasts](../studies/morning.md). The complete issued record is under `morning/1.0` on the headwaters-data branch. Only scheduled and manual runs can issue these forecasts. A push tests the code without creating comparison dates.
 
 ## Seven-day study · Cache la Poudre River
 
@@ -253,10 +255,10 @@ python daily.py ../build/forecast
 
 The unit tests include an offline replay that checks publication, repeat runs, delayed scoring and recovery from a feed failure. The first two Python checks use the frozen [reference CSVs](reference) only. The filenames identify the last year of each partition. The default model and runoff scripts use the revised calendar. Use the legacy=True argument to benchmark or study to reproduce the original comparison. Small numerical differences are possible across CPU runtimes. The daily job loads [fixed parameters](parameters.json) without pickle. Run `python freeze.py` only to intentionally regenerate the parameters and benchmark. Daily runs require network access. Keep the output directory between runs to retain the record.
 
-For a container run, use a persistent volume.
+To run the seven-day Poudre job in a container from this directory, use the repository root as the build context and a persistent volume.
 
 ```sh
-docker build -t headwaters .
+docker build -t headwaters -f Dockerfile ..
 docker run --rm -v headwaters-state:/data headwaters
 ```
 

@@ -106,7 +106,7 @@ jobs:
             git commit -m "Update Colorado forecasts for $(TZ=America/Denver date +%F)"
             git push origin HEAD:refs/heads/headwaters-data
           fi
-      - name: Compare morning readings after publishing the primary records
+      - name: Publish the primary forecast and matched comparison after saving the controls
         id: morning
         if: steps.field.outcome == 'success' && github.event_name != 'push'
         timeout-minutes: 3
@@ -124,9 +124,9 @@ jobs:
             git push origin HEAD:refs/heads/headwaters-data
           fi
           python -c 'import json,sys; sys.exit(bool(json.load(open("morning/1.0/latest.json"))["missing"]))'
-      - name: Flag an incomplete morning comparison
+      - name: Flag an incomplete primary forecast
         if: steps.morning.outcome == 'failure'
-        run: echo "::warning::Check morning/1.0 separately. The primary publication step finished."
+        run: echo "::error::Primary forecast incomplete. Daily controls were saved before this step."
       - name: Test the historical comparisons
         if: github.event_name == 'push'
         run: python -m unittest discover -s studies -v
@@ -145,5 +145,6 @@ jobs:
           python -c 'import json,sys; sys.exit(bool(json.load(open(sys.argv[1]))["missing"]))' "$RUNNER_TEMP/forecast/weather/1.6/latest.json"
           if [[ "${{ github.event_name }}" != push ]]; then
             test "${{ steps.field.outcome }}" = success
+            test "${{ steps.morning.outcome }}" = success
             python -c 'import json,sys; sys.exit(bool(json.load(open(sys.argv[1]))["missing"]))' "$RUNNER_TEMP/forecast/trial/1.7/latest.json"
           fi

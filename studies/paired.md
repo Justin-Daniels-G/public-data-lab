@@ -34,7 +34,7 @@ The same historical periods have been inspected repeatedly. Treat these results 
 
 ## Prospective rules
 
-Keep local trees as the reference. The existing v1.6 weather comparison continues separately. The v1.7 trial starts with the first successful scheduled or manual issue for each gauge. Push checks never create v1.7 history. Compare trees with persistence first, then evaluate ridge, the single encoder, the five-seed mean, its blend and fresh flow on identical targets. Score the fresh strategy including fallback days. Record how often it received the extra input.
+Local trees remain the historical reference. The [primary forecast](morning.md) uses morning trees. The workflow saves these seven daily controls under v1.7 before assembling a single nine-method comparison. The existing v1.6 weather study retains its own dates. Push checks never create v1.7 history. Compare trees with persistence first, then evaluate ridge, the single encoder, the five-seed mean, its blend and fresh flow on identical targets. Score the fresh strategy including fallback days. Record how often it received the extra input.
 
 The daily probe logs the previous seven days from USGS, including absent readings, request failures, retrieval timestamps, source modification times when present and revisions. The first successful retrieval bounds availability for this pipeline. It cannot identify the exact time USGS first released a reading. The new issue captures the poll, first observed value, forecast timestamp, input hash and model fingerprint. A missing previous-day reading falls back to trees. Missing or invalid base inputs withhold that issue. Never reconstruct a missed issue.
 
