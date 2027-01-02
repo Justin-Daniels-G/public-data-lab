@@ -94,8 +94,8 @@ def train():
     )
 
 
-def load():
-    data = read(WEIGHTS)
+def load(path=None):
+    data = read(path or WEIGHTS)
     if data["sites"] != list(SITES) or data["lags"] != LAGS:
         raise ValueError("Incompatible encoder")
     net = Shared()
