@@ -2,3 +2,4 @@
 *.csv text eol=lf
 /index.html linguist-generated=true
 /results.svg linguist-generated=true
+/headwaters/fresh/*.b64 text eol=lf linguist-generated=true

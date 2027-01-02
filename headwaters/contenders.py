@@ -7,7 +7,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from melt import Library, STOP, ROOT, DAYS, SITES, archive, features
-from forecast_calendar import GAP
+from frozen_fresh import load_fresh, DIRECTORY
 from pooled import load, predict, WEIGHTS
 from train_seeds import SEEDS
 
@@ -17,9 +17,9 @@ NAMES = ("persistence", "ridge", "trees", "shared", "ensemble", "blend", "fresh"
 
 
 def fingerprint():
-    """Lock inputs, model specification and encoder weights for this series."""
+    """Lock inputs, model specification, prior-day trees and encoder weights for this series."""
     digest = sha256(b"1.7|ridge5|trees-v1.4|seeds12345|half-flow|fresh-log-delta")
-    for path in [WEIGHTS, *SEED_PATHS, *[p for folder in SITES.values()
+    for path in [*(DIRECTORY / (s + ".b64") for s in SITES), WEIGHTS, *SEED_PATHS, *[p for folder in SITES.values()
                  for p in sorted((ROOT / folder).glob("*.csv"))]]:
         digest.update(path.read_bytes())
     return digest.hexdigest()
@@ -46,15 +46,7 @@ class Panel:
         self.library = Library(rows).fit_trees()
         self.ridge = make_pipeline(StandardScaler(), Ridge(alpha=5)).fit(
             self.library.x, self.library.change)
-        # The previous day's flow is a separate covariate. Snow and other
-        # meteorological observations retain the original two-day delay.
-        ids = np.arange(len(y))
-        train = ids[(ids + GAP + DAYS <= STOP) & np.isfinite(x[ids]).all(1)
-                    & np.isfinite(y).all(1) & np.isfinite(q[ids + 1])]
-        fresh = Library(rows)
-        fresh.x = augment(x[train], q[train], q[train + 1])
-        fresh.change = np.log1p(y[train]) - np.log1p(q[train, None])
-        self.fresh = fresh.fit_trees().trees
+        self.fresh = load_fresh(site)
 
     def forecast(self, x, q, ids, recent):
         last, a = q[ids], x[ids]

@@ -32,7 +32,7 @@ Peak bias is forecast maximum minus observed maximum on high windows. Peak day e
 
 ## Reproduce the comparison
 
-An external review suggested this 50/50 average and reported its historical errors. I reproduced the comparison and added crossing counts, peak errors and a breakdown for lower flows. This is exploratory. I knew the historical averages before testing the tradeoff.
+I evaluated the 50/50 average using crossing counts, peak errors and a breakdown for lower flows. This is exploratory. I knew the historical averages before testing the tradeoff.
 
 - Refit once per October–September water year from 2017 through 2026. Use only complete training windows with all five labels available by the September 30 boundary. The first test cutoff can be September 30. Issue two days later and predict days one through five after issue. Keep all targets in the water year.
 - Use the same 13 trailing features and eligible dates for each model. Standardize ridge inputs on training data only. Fit five median tree models. Average their predictions with ridge in flow units. The original v1.4 blend uses analogues and trees, a separate comparison.

@@ -1,6 +1,6 @@
 # How much does a forecast improve on the last reading?
 
-In a 2024–25 replay, local boosted trees reduced mean absolute error by **11–37%** relative to repeating the last available flow. Ridge had the lowest error of the four original methods at Fort Collins. The tree and single Transformer estimates were close enough that the ranking is uncertain.
+In a 2024–25 replay, local boosted trees reduced mean absolute error by **28–37%** at three gauges relative to repeating the last available flow. On the Poudre, the 10.9% estimated gain was less certain. The 95% range for repeat error minus tree error was −2.42 to 15.73 ft³/s, which includes zero. Ridge had the lowest error of the four original methods at Fort Collins. The tree and single Transformer estimates were close enough that the ranking is uncertain.
 
 [Compare gauges and leads](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#results) · [Data](paired.json) · [Evaluation](paired_replay.py) · [Daily trial](../headwaters/field_trial.py)
 
@@ -48,4 +48,6 @@ python -m unittest discover -s headwaters
 python -m unittest discover -s studies
 ```
 
-The replay reads the checked-in encoders. To study training variability, run `python headwaters/train_seeds.py` in a separate checkout. Refit weights can differ across hardware and software versions. Keep the issued series tied to its original files.
+The replay and daily trial both load the [fitted prior-day trees](../headwaters/fresh) and the checked-in encoders. The prior-day files contain the initial prediction, numeric splits and leaf values for each of five leads at each gauge. They use compressed JSON encoded as base64. All four files enter the trial fingerprint. A missing file or a mismatch stops issuance.
+
+The [offline exporter](../headwaters/export_fresh.py) verifies each saved predictor against its fitted training predictions. It requires an empty output directory and never runs as part of a forecast. A refit on a different machine may produce different trees. Use the published files to reproduce v1.7. To study training variability, run `python headwaters/train_seeds.py` in a separate checkout. Refit weights can differ across hardware and software versions. Keep the issued series tied to its original files.

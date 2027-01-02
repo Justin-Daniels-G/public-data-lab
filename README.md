@@ -1,6 +1,6 @@
 # Headwaters · Colorado river forecasts
 
-In a 2024–25 replay across four Colorado gauges, boosted trees cut five-day mean absolute error by **11–37%** compared with repeating the last available daily flow. Ridge had lower error than trees at Fort Collins. The differences between trees and a single shared Transformer were uncertain at every gauge.
+In a 2024–25 replay across four Colorado gauges, boosted trees cut five-day mean absolute error by **28–37%** at three gauges compared with repeating the last available daily flow. The Poudre showed a smaller, less certain 10.9% gain. Ridge had lower error than trees at Fort Collins. The differences between trees and a single shared Transformer were uncertain at every gauge.
 
 [Compare the results](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#results) · [Explore the map](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Forecast log](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) · [Replay a missed rise](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#rises) · [Colorado broadband](#colorado-broadband-subscriptions)
 

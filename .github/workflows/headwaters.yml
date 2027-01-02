@@ -8,6 +8,7 @@ on:
     paths:
       - 'headwaters/**.py'
       - 'headwaters/*.json'
+      - 'headwaters/fresh/*.b64'
       - 'headwaters/requirements.txt'
       - '.github/workflows/headwaters.yml'
 permissions:
