@@ -41,6 +41,15 @@ for(const mode of ['est','pct']){
   assert(!/undefined|NaN/.test($('sample').innerHTML));
  }
 }
+$('est').onclick();
+$('variation').value='5';$('variation').onchange();
+assert($('envelope').textContent.includes('23,648–23,983'));
+assert($('envelope').textContent.includes('stays at 1'));
+$('variation').value='200';$('variation').onchange();
+assert($('envelope').textContent.includes('ranges from 1 to 3'));
+$('pct').onclick();
+assert($('envelope').textContent.includes('Fremont'));
+assert($('envelope').textContent.includes('by share'));
 $('swap').onclick();
 assert(!$('mismatch').hidden);
 assert($('swap').options['aria-expanded']==='true');

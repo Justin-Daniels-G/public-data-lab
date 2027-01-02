@@ -25,6 +25,12 @@ Open the live demo or the downloaded HTML file. Choose **Share** to compare perc
 
 Fremont has the largest share in the sample. Denver has the largest estimated count because its household population is much larger. Subscription estimates alone cannot explain the gap or establish where service is available.
 
+## How stable are those ranks?
+
+[Choose Households and change the rate range](https://justin-daniels-g.github.io/Justin-Daniels-G/broadband.html#profile). Denver’s gap estimate spans **23,648 to 23,983 households** if its displayed subscription rate was rounded to the nearest tenth of a percentage point. That alone leaves Denver first by count. If every county’s rate could move independently by two points, Denver could rank first through third.
+
+I hold household totals fixed and allow each gap share to move up or down, bounded by 0% and 100%. For the best possible rank I raise the selected county and lower all others. For the worst I reverse the changes. Counts round to whole households and only strictly larger values outrank a county. These are sensitivity tests. The QuickFacts extract contains no survey margins of error, so it cannot support confidence intervals or significance claims.
+
 ## What the join checks catch
 
 The [Python loader](lab.py) checks each county against both input files before replacing the SQLite database. Try **Swap two counties’ rates** in the demo to see why the county key matters.

@@ -145,6 +145,11 @@ footer{font-size:13px;padding:20px 0 30px;color:var(--dim)}
  .legend{font-size:11px}
  .callout{font-size:21px}
 }
+#sensitivity{margin-top:14px;border-top:1px solid #a7b9bd;padding-top:12px}
+#sensitivity label{font-weight:700;display:block}
+#variation{max-width:100%;font-size:14px;margin:8px 0}
+#sensitivity p{margin:4px 0;font-size:14px}
+#envelope{font-weight:600}
 </style>
 </head>
 <body>
@@ -227,6 +232,17 @@ THIS SOFTWARE.
 <section id="profile">
 <div class="line"><select id="select" aria-label="County detail"></select><a id="source" target="_blank" rel="noopener noreferrer">QuickFacts ↗</a></div>
 <div id="detail" aria-live="polite"></div>
+<div id="sensitivity">
+<label for="variation">How stable is the ranking?</label>
+<select id="variation">
+<option value="5">Rounding only (±0.05 pp)</option>
+<option value="50">Test ±0.5 percentage points</option>
+<option value="100">Test ±1 percentage point</option>
+<option value="200">Test ±2 percentage points</option>
+</select>
+<p id="envelope" aria-live="polite"></p>
+<p class="muted">Each county’s rate can vary independently. Household totals stay fixed. The first option reflects rounding to one decimal. Larger changes are hypothetical. The extract lacks survey margins of error, so these ranges are not confidence intervals.</p>
+</div>
 </section>
 </div>
 <section class="ranking">
@@ -579,6 +595,17 @@ $('map').onclick=selectMap;
 $('map').onkeydown=e=>{
  if(e.key==='Enter'||e.key===' '){e.preventDefault();selectMap(e)}
 };
+// Hundredths of a percentage point. Use integer half-up rounding for counts.
+function sensitivity(r){
+ const delta=Number($('variation').value||5);
+ const rate=(x,sign)=>Math.max(0,Math.min(10000,Math.round(x.gap_pct*100)+sign*delta));
+ const count=(x,sign)=>Math.floor((x.households*rate(x,sign)+5000)/10000);
+ const value=field==='gap_pct'?rate:count;
+ const rank=sign=>1+data.rows.filter(x=>x.fips!==r.fips&&value(x,-sign)>value(r,sign)).length;
+ const best=rank(1),worst=rank(-1);
+ $('envelope').textContent=r.county+' · '+num(count(r,-1))+'–'+num(count(r,1))+' households. Rank by '+(field==='gap_pct'?'share':'count')+' '+(best===worst?'stays at '+best:'ranges from '+best+' to '+worst)+' of '+data.rows.length+'.';
+}
+$('variation').onchange=()=>sensitivity(data.rows.find(x=>x.fips===selected));
 function draw(){
  const pct=field==='gap_pct',list=ordered(field);
  paintMap(pct);
@@ -592,7 +619,7 @@ function draw(){
   b.onclick=()=>{selected=r.fips;draw();$('bars').querySelector('[aria-pressed=true]').focus({preventScroll:true});if(innerWidth<=930)$('profile').scrollIntoView({block:'nearest'})};
   $('bars').append(b);
  }
- const r=list.find(x=>x.fips===selected);$('select').value=selected;
+ const r=list.find(x=>x.fips===selected);sensitivity(r);$('select').value=selected;
  $('source').setAttribute('href',data.meta.counties[selected].url);
  $('detail').innerHTML='<div><b>'+pc(r.gap_pct)+'</b><span class="position">'+rankText(r,'gap_pct')+' by share</span></div>'+
   '<div><b>≈ '+num(r.gap_est)+'</b><span class="position">'+rankText(r,'gap_est')+' by count</span></div>'+
