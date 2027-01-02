@@ -1,0 +1,2197 @@
+{
+  "sites": {
+    "poudre": {
+      "2024": {
+        "n": 711,
+        "used": 660,
+        "matched": 660,
+        "models": {
+          "trees": {
+            "mae": 46.1528,
+            "leads": [
+              39.2372,
+              42.4008,
+              46.6538,
+              49.465,
+              53.0072
+            ],
+            "minusMorning": 5.9359,
+            "ci": [
+              2.677,
+              9.913
+            ]
+          },
+          "fresh": {
+            "mae": 42.4269,
+            "leads": [
+              32.7469,
+              38.4704,
+              43.0593,
+              47.1984,
+              50.6594
+            ],
+            "minusMorning": 2.2099,
+            "ci": [
+              -0.089,
+              4.976
+            ]
+          },
+          "ensemble": {
+            "mae": 47.0531,
+            "leads": [
+              38.8944,
+              44.5909,
+              47.9387,
+              50.8402,
+              53.0015
+            ],
+            "minusMorning": 6.8362,
+            "ci": [
+              2.126,
+              12.52
+            ]
+          },
+          "repeat": {
+            "mae": 49.9122,
+            "leads": [
+              36.0831,
+              45.1124,
+              50.7584,
+              56.7479,
+              60.8592
+            ],
+            "minusMorning": 9.6953,
+            "ci": [
+              1.553,
+              22.478
+            ]
+          },
+          "morning": {
+            "mae": 40.2169,
+            "leads": [
+              29.4253,
+              37.9159,
+              41.4655,
+              44.8236,
+              47.4545
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "complete": {
+          "trees": {
+            "mae": 48.6051,
+            "leads": [
+              41.1303,
+              44.5874,
+              49.2053,
+              52.008,
+              56.0945
+            ],
+            "minusMorning": 6.264,
+            "ci": [
+              2.867,
+              10.286
+            ]
+          },
+          "fresh": {
+            "mae": 44.7218,
+            "leads": [
+              34.6948,
+              40.3316,
+              45.3152,
+              49.803,
+              53.4646
+            ],
+            "minusMorning": 2.3807,
+            "ci": [
+              -0.096,
+              5.334
+            ]
+          },
+          "ensemble": {
+            "mae": 49.4717,
+            "leads": [
+              40.9607,
+              46.8346,
+              50.4005,
+              53.5493,
+              55.6132
+            ],
+            "minusMorning": 7.1305,
+            "ci": [
+              2.109,
+              13.14
+            ]
+          },
+          "repeat": {
+            "mae": 52.7856,
+            "leads": [
+              38.2888,
+              47.4868,
+              53.6092,
+              60.0905,
+              64.4527
+            ],
+            "minusMorning": 10.4444,
+            "ci": [
+              1.705,
+              24.181
+            ]
+          },
+          "morning": {
+            "mae": 42.3411,
+            "leads": [
+              31.1165,
+              39.7343,
+              43.5982,
+              47.2447,
+              50.0121
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "yesterday": {
+            "mae": 49.4097,
+            "leads": [
+              36.5833,
+              43.9683,
+              50.4515,
+              55.9938,
+              60.0515
+            ],
+            "minusMorning": 7.0685,
+            "ci": [
+              -0.817,
+              17.338
+            ]
+          }
+        },
+        "audit": {
+          "n": 641,
+          "threshold": 542.3000000000002,
+          "incomplete": 0,
+          "eligible": 638,
+          "crossings": 8,
+          "distinct": 2,
+          "dates": [
+            "2024-06-06",
+            "2025-06-03"
+          ],
+          "models": {
+            "trees": {
+              "hits": 0,
+              "false_alarms": 7,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": 611.3743023834273,
+              "peak_bias": -611.3743023834273,
+              "peak_day_mae": 1.0
+            },
+            "fresh": {
+              "hits": 0,
+              "false_alarms": 1,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": 620.1725432908263,
+              "peak_bias": -620.1725432908263,
+              "peak_day_mae": 1.375
+            },
+            "ensemble": {
+              "hits": 3,
+              "false_alarms": 6,
+              "caught_dates": 2,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 2,
+              "early_within_one_dates": 0,
+              "peak_mae": 485.41050187303864,
+              "peak_bias": -485.41050187303864,
+              "peak_day_mae": 1.125
+            },
+            "repeat": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": 540.625,
+              "peak_bias": -540.625,
+              "peak_day_mae": 2.875
+            },
+            "morning": {
+              "hits": 0,
+              "false_alarms": 1,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": 540.4939195393401,
+              "peak_bias": -540.4939195393401,
+              "peak_day_mae": 0.625
+            }
+          }
+        },
+        "june5": {
+          "samples": [
+            163.0,
+            249.0,
+            610.0
+          ],
+          "truth": [
+            900.0,
+            864.0,
+            987.0,
+            873.0,
+            928.0
+          ],
+          "curves": {
+            "trees": [
+              143.811,
+              169.676,
+              179.781,
+              221.836,
+              185.154
+            ],
+            "fresh": [
+              148.219,
+              135.767,
+              140.657,
+              179.464,
+              193.058
+            ],
+            "ensemble": [
+              233.816,
+              276.561,
+              313.681,
+              356.695,
+              381.665
+            ],
+            "repeat": [
+              610.0,
+              610.0,
+              610.0,
+              610.0,
+              610.0
+            ],
+            "morning": [
+              464.412,
+              401.851,
+              418.432,
+              459.443,
+              560.958
+            ]
+          }
+        }
+      },
+      "2026": {
+        "n": 332,
+        "used": 330,
+        "matched": 330,
+        "models": {
+          "trees": {
+            "mae": 28.4266,
+            "leads": [
+              25.0389,
+              27.9815,
+              29.4404,
+              29.0893,
+              30.5828
+            ],
+            "minusMorning": 1.3184,
+            "ci": [
+              -0.702,
+              3.198
+            ]
+          },
+          "fresh": {
+            "mae": 27.3134,
+            "leads": [
+              22.551,
+              24.8038,
+              28.1222,
+              29.8766,
+              31.2136
+            ],
+            "minusMorning": 0.2053,
+            "ci": [
+              -1.404,
+              1.601
+            ]
+          },
+          "ensemble": {
+            "mae": 29.7037,
+            "leads": [
+              24.8111,
+              26.8647,
+              29.8836,
+              32.6157,
+              34.3433
+            ],
+            "minusMorning": 2.5955,
+            "ci": [
+              0.875,
+              4.152
+            ]
+          },
+          "repeat": {
+            "mae": 31.5664,
+            "leads": [
+              23.4772,
+              29.1696,
+              32.2435,
+              35.1224,
+              37.8192
+            ],
+            "minusMorning": 4.4583,
+            "ci": [
+              0.789,
+              9.524
+            ]
+          },
+          "morning": {
+            "mae": 27.1081,
+            "leads": [
+              21.6146,
+              26.3472,
+              27.4891,
+              29.581,
+              30.5087
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "complete": {
+          "trees": {
+            "mae": 28.5271,
+            "leads": [
+              25.1174,
+              28.0481,
+              29.5041,
+              29.2139,
+              30.7521
+            ],
+            "minusMorning": 1.3273,
+            "ci": [
+              -0.706,
+              3.219
+            ]
+          },
+          "fresh": {
+            "mae": 27.4064,
+            "leads": [
+              22.6424,
+              24.8741,
+              28.1733,
+              29.9764,
+              31.3656
+            ],
+            "minusMorning": 0.2065,
+            "ci": [
+              -1.413,
+              1.618
+            ]
+          },
+          "ensemble": {
+            "mae": 29.8081,
+            "leads": [
+              24.8842,
+              26.9203,
+              29.9523,
+              32.7491,
+              34.5343
+            ],
+            "minusMorning": 2.6082,
+            "ci": [
+              0.881,
+              4.173
+            ]
+          },
+          "repeat": {
+            "mae": 31.6851,
+            "leads": [
+              23.5742,
+              29.2663,
+              32.3196,
+              35.254,
+              38.0113
+            ],
+            "minusMorning": 4.4853,
+            "ci": [
+              0.809,
+              9.557
+            ]
+          },
+          "morning": {
+            "mae": 27.1998,
+            "leads": [
+              21.7004,
+              26.4268,
+              27.5365,
+              29.679,
+              30.6565
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "yesterday": {
+            "mae": 30.3477,
+            "leads": [
+              23.2742,
+              27.1152,
+              30.8364,
+              33.8369,
+              36.6757
+            ],
+            "minusMorning": 3.1479,
+            "ci": [
+              0.086,
+              7.259
+            ]
+          }
+        },
+        "audit": {
+          "n": 330,
+          "threshold": 542.3000000000002,
+          "incomplete": 0,
+          "eligible": 330,
+          "crossings": 0,
+          "distinct": 0,
+          "dates": [],
+          "models": {
+            "trees": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "fresh": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "ensemble": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "repeat": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "morning": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            }
+          }
+        }
+      }
+    },
+    "clear": {
+      "2024": {
+        "n": 696,
+        "used": 571,
+        "matched": 571,
+        "models": {
+          "trees": {
+            "mae": 18.8268,
+            "leads": [
+              14.9233,
+              17.0532,
+              19.3568,
+              21.0748,
+              21.7257
+            ],
+            "minusMorning": 3.8142,
+            "ci": [
+              0.937,
+              7.494
+            ]
+          },
+          "fresh": {
+            "mae": 16.316,
+            "leads": [
+              11.3907,
+              14.4302,
+              16.6339,
+              18.3478,
+              20.7776
+            ],
+            "minusMorning": 1.3035,
+            "ci": [
+              0.18,
+              2.684
+            ]
+          },
+          "ensemble": {
+            "mae": 18.9553,
+            "leads": [
+              15.1448,
+              17.5399,
+              19.4691,
+              20.9464,
+              21.6763
+            ],
+            "minusMorning": 3.9427,
+            "ci": [
+              0.137,
+              10.186
+            ]
+          },
+          "repeat": {
+            "mae": 21.6802,
+            "leads": [
+              11.3129,
+              16.9634,
+              21.9059,
+              26.7987,
+              31.42
+            ],
+            "minusMorning": 6.6676,
+            "ci": [
+              2.023,
+              12.72
+            ]
+          },
+          "morning": {
+            "mae": 15.0126,
+            "leads": [
+              8.9101,
+              12.6572,
+              15.7786,
+              17.8774,
+              19.8396
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "complete": {
+          "trees": {
+            "mae": 21.8835,
+            "leads": [
+              17.1702,
+              19.7104,
+              22.4791,
+              24.6038,
+              25.4542
+            ],
+            "minusMorning": 4.5752,
+            "ci": [
+              1.133,
+              8.651
+            ]
+          },
+          "fresh": {
+            "mae": 18.8972,
+            "leads": [
+              13.0498,
+              16.5965,
+              19.2018,
+              21.3227,
+              24.3153
+            ],
+            "minusMorning": 1.5888,
+            "ci": [
+              0.219,
+              3.161
+            ]
+          },
+          "ensemble": {
+            "mae": 22.0498,
+            "leads": [
+              17.4556,
+              20.3295,
+              22.6665,
+              24.4493,
+              25.3484
+            ],
+            "minusMorning": 4.7414,
+            "ci": [
+              0.118,
+              11.464
+            ]
+          },
+          "repeat": {
+            "mae": 25.4356,
+            "leads": [
+              12.955,
+              19.6842,
+              25.6278,
+              31.6236,
+              37.2875
+            ],
+            "minusMorning": 8.1273,
+            "ci": [
+              2.542,
+              15.251
+            ]
+          },
+          "morning": {
+            "mae": 17.3084,
+            "leads": [
+              10.0261,
+              14.4353,
+              18.1592,
+              20.7493,
+              23.172
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "yesterday": {
+            "mae": 29.5812,
+            "leads": [
+              17.9236,
+              23.9009,
+              29.8298,
+              35.4039,
+              40.8478
+            ],
+            "minusMorning": 12.2728,
+            "ci": [
+              3.917,
+              22.649
+            ]
+          }
+        },
+        "audit": {
+          "n": 515,
+          "threshold": 498.40000000000055,
+          "incomplete": 0,
+          "eligible": 514,
+          "crossings": 10,
+          "distinct": 2,
+          "dates": [
+            "2024-06-03",
+            "2025-06-01"
+          ],
+          "models": {
+            "trees": {
+              "hits": 6,
+              "false_alarms": 8,
+              "caught_dates": 2,
+              "exact_dates": 1,
+              "within_one_dates": 1,
+              "early_dates": 1,
+              "early_within_one_dates": 1,
+              "peak_mae": 85.5786097378431,
+              "peak_bias": -70.62952057433408,
+              "peak_day_mae": 0.1
+            },
+            "fresh": {
+              "hits": 6,
+              "false_alarms": 2,
+              "caught_dates": 2,
+              "exact_dates": 1,
+              "within_one_dates": 1,
+              "early_dates": 1,
+              "early_within_one_dates": 1,
+              "peak_mae": 105.7926408993118,
+              "peak_bias": -84.42352722886571,
+              "peak_day_mae": 0.1
+            },
+            "ensemble": {
+              "hits": 6,
+              "false_alarms": 10,
+              "caught_dates": 2,
+              "exact_dates": 1,
+              "within_one_dates": 1,
+              "early_dates": 1,
+              "early_within_one_dates": 0,
+              "peak_mae": 123.43615369844296,
+              "peak_bias": -17.941773800911125,
+              "peak_day_mae": 0.1
+            },
+            "repeat": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": 266.1,
+              "peak_bias": -266.1,
+              "peak_day_mae": 3.9
+            },
+            "morning": {
+              "hits": 7,
+              "false_alarms": 1,
+              "caught_dates": 2,
+              "exact_dates": 1,
+              "within_one_dates": 2,
+              "early_dates": 1,
+              "early_within_one_dates": 1,
+              "peak_mae": 120.25304530489025,
+              "peak_bias": -112.93541255461301,
+              "peak_day_mae": 0.1
+            }
+          }
+        }
+      },
+      "2026": {
+        "n": 336,
+        "used": 313,
+        "matched": 313,
+        "models": {
+          "trees": {
+            "mae": 10.9587,
+            "leads": [
+              8.9631,
+              10.0346,
+              10.9049,
+              11.8452,
+              13.0457
+            ],
+            "minusMorning": 2.2514,
+            "ci": [
+              0.498,
+              4.6
+            ]
+          },
+          "fresh": {
+            "mae": 9.6065,
+            "leads": [
+              7.223,
+              8.7952,
+              10.0274,
+              10.585,
+              11.4021
+            ],
+            "minusMorning": 0.8992,
+            "ci": [
+              0.017,
+              1.862
+            ]
+          },
+          "ensemble": {
+            "mae": 13.3932,
+            "leads": [
+              10.4275,
+              12.0399,
+              13.5657,
+              14.6737,
+              16.2593
+            ],
+            "minusMorning": 4.6859,
+            "ci": [
+              0.553,
+              11.437
+            ]
+          },
+          "repeat": {
+            "mae": 9.8889,
+            "leads": [
+              6.3659,
+              8.5968,
+              10.1726,
+              11.5551,
+              12.754
+            ],
+            "minusMorning": 1.1816,
+            "ci": [
+              0.239,
+              2.324
+            ]
+          },
+          "morning": {
+            "mae": 8.7073,
+            "leads": [
+              6.0873,
+              8.0892,
+              9.1876,
+              9.9363,
+              10.2362
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "complete": {
+          "trees": {
+            "mae": 11.1009,
+            "leads": [
+              8.8886,
+              10.0145,
+              11.0016,
+              12.1192,
+              13.4807
+            ],
+            "minusMorning": 2.3665,
+            "ci": [
+              0.446,
+              4.581
+            ]
+          },
+          "fresh": {
+            "mae": 9.6997,
+            "leads": [
+              7.1114,
+              8.765,
+              10.1154,
+              10.7842,
+              11.7225
+            ],
+            "minusMorning": 0.9653,
+            "ci": [
+              0.009,
+              1.947
+            ]
+          },
+          "ensemble": {
+            "mae": 13.6811,
+            "leads": [
+              10.4443,
+              12.147,
+              13.8219,
+              15.1022,
+              16.8903
+            ],
+            "minusMorning": 4.9467,
+            "ci": [
+              0.456,
+              10.598
+            ]
+          },
+          "repeat": {
+            "mae": 10.0028,
+            "leads": [
+              6.1914,
+              8.5521,
+              10.2712,
+              11.8256,
+              13.1738
+            ],
+            "minusMorning": 1.2684,
+            "ci": [
+              0.313,
+              2.539
+            ]
+          },
+          "morning": {
+            "mae": 8.7344,
+            "leads": [
+              5.8923,
+              8.0072,
+              9.2139,
+              10.0878,
+              10.471
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "yesterday": {
+            "mae": 11.1551,
+            "leads": [
+              7.6888,
+              9.6827,
+              11.3891,
+              12.8105,
+              14.2042
+            ],
+            "minusMorning": 2.4207,
+            "ci": [
+              0.877,
+              4.281
+            ]
+          }
+        },
+        "audit": {
+          "n": 312,
+          "threshold": 498.40000000000055,
+          "incomplete": 0,
+          "eligible": 312,
+          "crossings": 0,
+          "distinct": 0,
+          "dates": [],
+          "models": {
+            "trees": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "fresh": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "ensemble": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "repeat": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "morning": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            }
+          }
+        }
+      }
+    },
+    "eagle": {
+      "2024": {
+        "n": 683,
+        "used": 645,
+        "matched": 645,
+        "models": {
+          "trees": {
+            "mae": 81.7296,
+            "leads": [
+              69.1294,
+              76.5477,
+              84.0113,
+              87.9905,
+              90.969
+            ],
+            "minusMorning": 16.6457,
+            "ci": [
+              6.592,
+              29.003
+            ]
+          },
+          "fresh": {
+            "mae": 73.5114,
+            "leads": [
+              52.1761,
+              68.2954,
+              76.5167,
+              82.4638,
+              88.1051
+            ],
+            "minusMorning": 8.4275,
+            "ci": [
+              3.295,
+              14.643
+            ]
+          },
+          "ensemble": {
+            "mae": 83.003,
+            "leads": [
+              66.8227,
+              77.3955,
+              84.7456,
+              91.1284,
+              94.9231
+            ],
+            "minusMorning": 17.9191,
+            "ci": [
+              4.017,
+              35.462
+            ]
+          },
+          "repeat": {
+            "mae": 95.0338,
+            "leads": [
+              50.8947,
+              77.9909,
+              98.8916,
+              114.8564,
+              132.5354
+            ],
+            "minusMorning": 29.9499,
+            "ci": [
+              10.658,
+              55.348
+            ]
+          },
+          "morning": {
+            "mae": 65.0839,
+            "leads": [
+              36.4675,
+              56.5345,
+              69.5981,
+              76.6569,
+              86.1626
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "complete": {
+          "trees": {
+            "mae": 85.5435,
+            "leads": [
+              72.2409,
+              80.0313,
+              87.9325,
+              92.1442,
+              95.3688
+            ],
+            "minusMorning": 17.584,
+            "ci": [
+              4.711,
+              34.858
+            ]
+          },
+          "fresh": {
+            "mae": 76.8836,
+            "leads": [
+              54.4224,
+              71.3645,
+              80.0592,
+              86.3059,
+              92.266
+            ],
+            "minusMorning": 8.924,
+            "ci": [
+              2.788,
+              16.912
+            ]
+          },
+          "ensemble": {
+            "mae": 86.9265,
+            "leads": [
+              69.8713,
+              81.0089,
+              88.7781,
+              95.4851,
+              99.489
+            ],
+            "minusMorning": 18.9669,
+            "ci": [
+              3.723,
+              39.68
+            ]
+          },
+          "repeat": {
+            "mae": 99.6739,
+            "leads": [
+              53.0654,
+              81.6313,
+              103.7522,
+              120.6068,
+              139.3138
+            ],
+            "minusMorning": 31.7144,
+            "ci": [
+              10.661,
+              58.89
+            ]
+          },
+          "morning": {
+            "mae": 67.9595,
+            "leads": [
+              37.7883,
+              58.9108,
+              72.7329,
+              80.1568,
+              90.209
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "yesterday": {
+            "mae": 109.9728,
+            "leads": [
+              71.9721,
+              94.4481,
+              110.6155,
+              128.3755,
+              144.453
+            ],
+            "minusMorning": 42.0133,
+            "ci": [
+              14.914,
+              75.842
+            ]
+          }
+        },
+        "audit": {
+          "n": 575,
+          "threshold": 1310.0,
+          "incomplete": 0,
+          "eligible": 569,
+          "crossings": 19,
+          "distinct": 4,
+          "dates": [
+            "2024-05-18",
+            "2024-05-29",
+            "2025-05-13",
+            "2025-05-29"
+          ],
+          "models": {
+            "trees": {
+              "hits": 6,
+              "false_alarms": 0,
+              "caught_dates": 2,
+              "exact_dates": 1,
+              "within_one_dates": 2,
+              "early_dates": 1,
+              "early_within_one_dates": 1,
+              "peak_mae": 540.8855261895887,
+              "peak_bias": -540.8855261895887,
+              "peak_day_mae": 0.8947368421052632
+            },
+            "fresh": {
+              "hits": 4,
+              "false_alarms": 0,
+              "caught_dates": 1,
+              "exact_dates": 1,
+              "within_one_dates": 1,
+              "early_dates": 1,
+              "early_within_one_dates": 1,
+              "peak_mae": 547.458068294227,
+              "peak_bias": -547.458068294227,
+              "peak_day_mae": 1.263157894736842
+            },
+            "ensemble": {
+              "hits": 10,
+              "false_alarms": 3,
+              "caught_dates": 4,
+              "exact_dates": 3,
+              "within_one_dates": 4,
+              "early_dates": 4,
+              "early_within_one_dates": 1,
+              "peak_mae": 301.59928860566237,
+              "peak_bias": -179.8532858422988,
+              "peak_day_mae": 1.0526315789473684
+            },
+            "repeat": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": 692.2631578947369,
+              "peak_bias": -692.2631578947369,
+              "peak_day_mae": 3.3684210526315788
+            },
+            "morning": {
+              "hits": 6,
+              "false_alarms": 0,
+              "caught_dates": 3,
+              "exact_dates": 2,
+              "within_one_dates": 2,
+              "early_dates": 1,
+              "early_within_one_dates": 1,
+              "peak_mae": 517.9591199847864,
+              "peak_bias": -517.9591199847864,
+              "peak_day_mae": 0.6842105263157895
+            }
+          }
+        }
+      },
+      "2026": {
+        "n": 345,
+        "used": 337,
+        "matched": 336,
+        "models": {
+          "trees": {
+            "mae": 33.5142,
+            "leads": [
+              26.0005,
+              31.1155,
+              34.8539,
+              37.3871,
+              38.2142
+            ],
+            "minusMorning": 6.4537,
+            "ci": [
+              1.763,
+              11.849
+            ]
+          },
+          "fresh": {
+            "mae": 29.2449,
+            "leads": [
+              19.3751,
+              25.8313,
+              29.766,
+              34.6432,
+              36.6087
+            ],
+            "minusMorning": 2.1843,
+            "ci": [
+              0.37,
+              4.651
+            ]
+          },
+          "ensemble": {
+            "mae": 31.8324,
+            "leads": [
+              24.7024,
+              29.1206,
+              32.7256,
+              35.4578,
+              37.1559
+            ],
+            "minusMorning": 4.7719,
+            "ci": [
+              1.253,
+              8.627
+            ]
+          },
+          "repeat": {
+            "mae": 34.6972,
+            "leads": [
+              19.7433,
+              29.025,
+              35.631,
+              41.7754,
+              47.3115
+            ],
+            "minusMorning": 7.6367,
+            "ci": [
+              1.987,
+              14.911
+            ]
+          },
+          "morning": {
+            "mae": 27.0605,
+            "leads": [
+              16.5188,
+              23.2817,
+              27.2223,
+              32.0313,
+              36.2486
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "complete": {
+          "trees": {
+            "mae": 33.4667,
+            "leads": [
+              25.8902,
+              30.9121,
+              34.8686,
+              37.4008,
+              38.2619
+            ],
+            "minusMorning": 6.6592,
+            "ci": [
+              1.843,
+              12.088
+            ]
+          },
+          "fresh": {
+            "mae": 29.0705,
+            "leads": [
+              19.1509,
+              25.4702,
+              29.625,
+              34.5342,
+              36.572
+            ],
+            "minusMorning": 2.2629,
+            "ci": [
+              0.43,
+              4.755
+            ]
+          },
+          "ensemble": {
+            "mae": 31.509,
+            "leads": [
+              24.3068,
+              28.6367,
+              32.4612,
+              35.1648,
+              36.9756
+            ],
+            "minusMorning": 4.7015,
+            "ci": [
+              1.23,
+              8.502
+            ]
+          },
+          "repeat": {
+            "mae": 34.6479,
+            "leads": [
+              19.5393,
+              28.7435,
+              35.6104,
+              41.8199,
+              47.5265
+            ],
+            "minusMorning": 7.8404,
+            "ci": [
+              2.048,
+              15.18
+            ]
+          },
+          "morning": {
+            "mae": 26.8075,
+            "leads": [
+              16.2234,
+              22.8496,
+              26.9784,
+              31.8201,
+              36.1663
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "yesterday": {
+            "mae": 37.4404,
+            "leads": [
+              24.5027,
+              31.9646,
+              38.2619,
+              43.5196,
+              48.953
+            ],
+            "minusMorning": 10.6328,
+            "ci": [
+              2.612,
+              21.0
+            ]
+          }
+        },
+        "audit": {
+          "n": 337,
+          "threshold": 1310.0,
+          "incomplete": 1,
+          "eligible": 336,
+          "crossings": 0,
+          "distinct": 0,
+          "dates": [],
+          "models": {
+            "trees": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "fresh": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "ensemble": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "repeat": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "morning": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            }
+          }
+        }
+      }
+    },
+    "roaring": {
+      "2024": {
+        "n": 711,
+        "used": 704,
+        "matched": 704,
+        "models": {
+          "trees": {
+            "mae": 121.6348,
+            "leads": [
+              100.3345,
+              113.221,
+              120.8911,
+              133.5353,
+              140.1921
+            ],
+            "minusMorning": 25.2848,
+            "ci": [
+              11.865,
+              41.784
+            ]
+          },
+          "fresh": {
+            "mae": 113.0617,
+            "leads": [
+              81.2369,
+              102.4388,
+              115.1378,
+              128.449,
+              138.0458
+            ],
+            "minusMorning": 16.7117,
+            "ci": [
+              6.971,
+              29.206
+            ]
+          },
+          "ensemble": {
+            "mae": 119.1844,
+            "leads": [
+              93.0717,
+              107.8114,
+              120.8359,
+              132.8155,
+              141.3874
+            ],
+            "minusMorning": 22.8344,
+            "ci": [
+              8.538,
+              40.459
+            ]
+          },
+          "repeat": {
+            "mae": 135.3386,
+            "leads": [
+              74.9044,
+              111.6689,
+              140.6375,
+              163.7945,
+              185.6876
+            ],
+            "minusMorning": 38.9886,
+            "ci": [
+              10.859,
+              76.61
+            ]
+          },
+          "morning": {
+            "mae": 96.35,
+            "leads": [
+              54.6276,
+              85.0737,
+              100.1398,
+              114.4483,
+              127.4606
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "complete": {
+          "trees": {
+            "mae": 122.5223,
+            "leads": [
+              100.9755,
+              114.0525,
+              121.8291,
+              134.5045,
+              141.2498
+            ],
+            "minusMorning": 25.5465,
+            "ci": [
+              12.022,
+              42.157
+            ]
+          },
+          "fresh": {
+            "mae": 113.8536,
+            "leads": [
+              81.6796,
+              103.1909,
+              115.9968,
+              129.3457,
+              139.055
+            ],
+            "minusMorning": 16.8778,
+            "ci": [
+              7.039,
+              29.471
+            ]
+          },
+          "ensemble": {
+            "mae": 120.0321,
+            "leads": [
+              93.6466,
+              108.5801,
+              121.748,
+              133.7456,
+              142.4404
+            ],
+            "minusMorning": 23.0564,
+            "ci": [
+              8.621,
+              40.728
+            ]
+          },
+          "repeat": {
+            "mae": 136.352,
+            "leads": [
+              75.2841,
+              112.5128,
+              141.75,
+              165.0426,
+              187.1705
+            ],
+            "minusMorning": 39.3762,
+            "ci": [
+              10.972,
+              77.409
+            ]
+          },
+          "morning": {
+            "mae": 96.9758,
+            "leads": [
+              54.8057,
+              85.6532,
+              100.8497,
+              115.2057,
+              128.3645
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "yesterday": {
+            "mae": 147.8861,
+            "leads": [
+              98.0767,
+              126.3253,
+              150.9432,
+              171.9631,
+              192.1222
+            ],
+            "minusMorning": 50.9103,
+            "ci": [
+              20.338,
+              91.739
+            ]
+          }
+        },
+        "audit": {
+          "n": 643,
+          "threshold": 2050.0,
+          "incomplete": 0,
+          "eligible": 640,
+          "crossings": 14,
+          "distinct": 3,
+          "dates": [
+            "2024-05-20",
+            "2024-05-29",
+            "2025-06-01"
+          ],
+          "models": {
+            "trees": {
+              "hits": 3,
+              "false_alarms": 0,
+              "caught_dates": 1,
+              "exact_dates": 1,
+              "within_one_dates": 1,
+              "early_dates": 1,
+              "early_within_one_dates": 1,
+              "peak_mae": 805.0356330341564,
+              "peak_bias": -750.1855354731487,
+              "peak_day_mae": 0.6428571428571429
+            },
+            "fresh": {
+              "hits": 4,
+              "false_alarms": 0,
+              "caught_dates": 2,
+              "exact_dates": 0,
+              "within_one_dates": 1,
+              "early_dates": 1,
+              "early_within_one_dates": 1,
+              "peak_mae": 777.7785728332274,
+              "peak_bias": -741.3050878390007,
+              "peak_day_mae": 0.5714285714285714
+            },
+            "ensemble": {
+              "hits": 11,
+              "false_alarms": 0,
+              "caught_dates": 3,
+              "exact_dates": 2,
+              "within_one_dates": 3,
+              "early_dates": 3,
+              "early_within_one_dates": 3,
+              "peak_mae": 517.5389390460886,
+              "peak_bias": -399.364790502939,
+              "peak_day_mae": 0.5714285714285714
+            },
+            "repeat": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": 1025.7142857142858,
+              "peak_bias": -1025.7142857142858,
+              "peak_day_mae": 3.4285714285714284
+            },
+            "morning": {
+              "hits": 1,
+              "false_alarms": 0,
+              "caught_dates": 1,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": 786.3774450200808,
+              "peak_bias": -786.3774450200808,
+              "peak_day_mae": 0.35714285714285715
+            }
+          }
+        }
+      },
+      "2026": {
+        "n": 346,
+        "used": 346,
+        "matched": 346,
+        "models": {
+          "trees": {
+            "mae": 89.9272,
+            "leads": [
+              68.9781,
+              83.4476,
+              90.5652,
+              98.3899,
+              108.2549
+            ],
+            "minusMorning": 18.7734,
+            "ci": [
+              7.578,
+              32.888
+            ]
+          },
+          "fresh": {
+            "mae": 80.0594,
+            "leads": [
+              55.1477,
+              71.3268,
+              83.4594,
+              93.1876,
+              97.1755
+            ],
+            "minusMorning": 8.9056,
+            "ci": [
+              3.04,
+              15.805
+            ]
+          },
+          "ensemble": {
+            "mae": 81.0889,
+            "leads": [
+              64.3761,
+              73.9255,
+              81.8179,
+              90.1634,
+              95.1618
+            ],
+            "minusMorning": 9.9352,
+            "ci": [
+              2.853,
+              18.092
+            ]
+          },
+          "repeat": {
+            "mae": 87.6908,
+            "leads": [
+              48.5231,
+              72.8728,
+              91.6387,
+              106.5491,
+              118.8699
+            ],
+            "minusMorning": 16.537,
+            "ci": [
+              4.506,
+              36.543
+            ]
+          },
+          "morning": {
+            "mae": 71.1538,
+            "leads": [
+              39.4269,
+              60.2489,
+              75.8652,
+              86.9154,
+              93.3124
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "complete": {
+          "trees": {
+            "mae": 89.9272,
+            "leads": [
+              68.9781,
+              83.4476,
+              90.5652,
+              98.3899,
+              108.2549
+            ],
+            "minusMorning": 18.7734,
+            "ci": [
+              7.578,
+              32.888
+            ]
+          },
+          "fresh": {
+            "mae": 80.0594,
+            "leads": [
+              55.1477,
+              71.3268,
+              83.4594,
+              93.1876,
+              97.1755
+            ],
+            "minusMorning": 8.9056,
+            "ci": [
+              3.04,
+              15.805
+            ]
+          },
+          "ensemble": {
+            "mae": 81.0889,
+            "leads": [
+              64.3761,
+              73.9255,
+              81.8179,
+              90.1634,
+              95.1618
+            ],
+            "minusMorning": 9.9352,
+            "ci": [
+              2.853,
+              18.092
+            ]
+          },
+          "repeat": {
+            "mae": 87.6908,
+            "leads": [
+              48.5231,
+              72.8728,
+              91.6387,
+              106.5491,
+              118.8699
+            ],
+            "minusMorning": 16.537,
+            "ci": [
+              4.506,
+              36.543
+            ]
+          },
+          "morning": {
+            "mae": 71.1538,
+            "leads": [
+              39.4269,
+              60.2489,
+              75.8652,
+              86.9154,
+              93.3124
+            ],
+            "minusMorning": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "yesterday": {
+            "mae": 96.4139,
+            "leads": [
+              64.5723,
+              84.0607,
+              99.0983,
+              111.4017,
+              122.9364
+            ],
+            "minusMorning": 25.2601,
+            "ci": [
+              11.113,
+              44.366
+            ]
+          }
+        },
+        "audit": {
+          "n": 346,
+          "threshold": 2050.0,
+          "incomplete": 0,
+          "eligible": 346,
+          "crossings": 0,
+          "distinct": 0,
+          "dates": [],
+          "models": {
+            "trees": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "fresh": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "ensemble": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "repeat": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            },
+            "morning": {
+              "hits": 0,
+              "false_alarms": 0,
+              "caught_dates": 0,
+              "exact_dates": 0,
+              "within_one_dates": 0,
+              "early_dates": 0,
+              "early_within_one_dates": 0,
+              "peak_mae": null,
+              "peak_bias": null,
+              "peak_day_mae": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "pooled": {
+    "2024": {
+      "n": 2374,
+      "incomplete": 0,
+      "eligible": 2361,
+      "crossings": 51,
+      "distinct": 11,
+      "models": {
+        "trees": {
+          "hits": 15,
+          "false_alarms": 15,
+          "caught_dates": 5,
+          "exact_dates": 3,
+          "within_one_dates": 4,
+          "early_dates": 3,
+          "early_within_one_dates": 3,
+          "peak_mae": 535.1785171867888,
+          "peak_bias": -517.1904337066084,
+          "peak_day_mae": 0.6862745098039216
+        },
+        "fresh": {
+          "hits": 14,
+          "false_alarms": 3,
+          "caught_dates": 5,
+          "exact_dates": 2,
+          "within_one_dates": 3,
+          "early_dates": 3,
+          "early_within_one_dates": 3,
+          "peak_mae": 535.4884327955926,
+          "peak_bias": -521.2860812931684,
+          "peak_day_mae": 0.8627450980392157
+        },
+        "ensemble": {
+          "hits": 30,
+          "false_alarms": 19,
+          "caught_dates": 11,
+          "exact_dates": 6,
+          "within_one_dates": 8,
+          "early_dates": 10,
+          "early_within_one_dates": 4,
+          "peak_mae": 354.7760231788542,
+          "peak_bias": -256.2945343340832,
+          "peak_day_mae": 0.7450980392156863
+        },
+        "repeat": {
+          "hits": 0,
+          "false_alarms": 0,
+          "caught_dates": 0,
+          "exact_dates": 0,
+          "within_one_dates": 0,
+          "early_dates": 0,
+          "early_within_one_dates": 0,
+          "peak_mae": 676.4509803921569,
+          "peak_bias": -676.4509803921569,
+          "peak_day_mae": 3.411764705882353
+        },
+        "morning": {
+          "hits": 14,
+          "false_alarms": 2,
+          "caught_dates": 6,
+          "exact_dates": 3,
+          "within_one_dates": 4,
+          "early_dates": 2,
+          "early_within_one_dates": 2,
+          "peak_mae": 517.1958690069745,
+          "peak_bias": -515.7610390559397,
+          "peak_day_mae": 0.47058823529411764
+        }
+      }
+    },
+    "2026": {
+      "n": 1325,
+      "incomplete": 1,
+      "eligible": 1324,
+      "crossings": 0,
+      "distinct": 0,
+      "models": {
+        "trees": {
+          "hits": 0,
+          "false_alarms": 0,
+          "caught_dates": 0,
+          "exact_dates": 0,
+          "within_one_dates": 0,
+          "early_dates": 0,
+          "early_within_one_dates": 0,
+          "peak_mae": null,
+          "peak_bias": null,
+          "peak_day_mae": null
+        },
+        "fresh": {
+          "hits": 0,
+          "false_alarms": 0,
+          "caught_dates": 0,
+          "exact_dates": 0,
+          "within_one_dates": 0,
+          "early_dates": 0,
+          "early_within_one_dates": 0,
+          "peak_mae": null,
+          "peak_bias": null,
+          "peak_day_mae": null
+        },
+        "ensemble": {
+          "hits": 0,
+          "false_alarms": 0,
+          "caught_dates": 0,
+          "exact_dates": 0,
+          "within_one_dates": 0,
+          "early_dates": 0,
+          "early_within_one_dates": 0,
+          "peak_mae": null,
+          "peak_bias": null,
+          "peak_day_mae": null
+        },
+        "repeat": {
+          "hits": 0,
+          "false_alarms": 0,
+          "caught_dates": 0,
+          "exact_dates": 0,
+          "within_one_dates": 0,
+          "early_dates": 0,
+          "early_within_one_dates": 0,
+          "peak_mae": null,
+          "peak_bias": null,
+          "peak_day_mae": null
+        },
+        "morning": {
+          "hits": 0,
+          "false_alarms": 0,
+          "caught_dates": 0,
+          "exact_dates": 0,
+          "within_one_dates": 0,
+          "early_dates": 0,
+          "early_within_one_dates": 0,
+          "peak_mae": null,
+          "peak_bias": null,
+          "peak_day_mae": null
+        }
+      }
+    }
+  },
+  "inputs": {
+    "poudre": {
+      "training": 4201,
+      "sha256": "4ff48f08c8320a8478cdfacfcdba6e3d860aef305b84d14e16c47a91ef3f92ce"
+    },
+    "clear": {
+      "training": 4015,
+      "sha256": "7734bb2ebc11c27e119060660e79667867c1d66c0168df9b798563547c81d1bc"
+    },
+    "eagle": {
+      "training": 4333,
+      "sha256": "da5fcd9351e7e2efc17a8e7e3342285143db10068651596abfc54e2bb9982971"
+    },
+    "roaring": {
+      "training": 4283,
+      "sha256": "b02832ec1468707b816f2f4092cd94ecafbca5edeaeb99313fac6e53be071669"
+    }
+  },
+  "fingerprint": "6c5d864366419ec14e4b3f4b9a591638f5cc6943b2b059c1e3d15c87af85d59c"
+}

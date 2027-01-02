@@ -15,6 +15,8 @@ All values are in ft³/s. Each window contributes the average absolute error ove
 
 The ranges use 4,000 paired resamples of nonoverlapping 30-day calendar blocks starting at the first eligible cutoff. Gaps stay in the calendar. Each draw weights valid windows equally. The data file includes 15- and 60-day alternatives. All four 30-day ranges include zero. That leaves uncertainty about the direction of the difference. These are pointwise estimates for fixed fits with relatively few blocks, overlapping targets and strong seasonal dependence.
 
+[Morning readings](morning.md) extend the comparison to within-day flow changes. The [timing audit](onsets.md) checks whether forecasts preceded a crossing. The [El Niño study](climate.md) tests whether seasonal climate information adds skill over five days.
+
 ## Challengers
 
 The same historical periods have been inspected repeatedly. Treat these results as exploratory. Each pair below gives the 2024–25 and 2026 mean absolute errors. The 2026 sample has no high-flow windows under the training-period threshold.

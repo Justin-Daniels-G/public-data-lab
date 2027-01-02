@@ -5,6 +5,7 @@ import json
 import math
 import time
 from datetime import date, timedelta
+from http.client import HTTPException
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -15,21 +16,25 @@ DAY = timedelta(days=1)
 FIELDS = ("date", "cfs", "swe_in", "temp_f", "precip_ytd_in", "status")
 
 
-def get(url, **params):
+def get(url, *, _timeout=70, _delays=(2, 8), **params):
+    """Use a per-socket timeout and one retry after each delay in seconds."""
     req = Request(url + ("?" + urlencode(params) if params else ""), headers={
         "User-Agent": "Headwaters/1.0 (github.com/Justin-Daniels-G/public-data-lab)"})
-    for pause in (2, 8, None):
+    for pause in (*_delays, None):
         try:
-            with urlopen(req, timeout=70) as response:
+            with urlopen(req, timeout=_timeout) as response:
                 return json.load(response)
-        except (OSError, ValueError):
+        except (OSError, ValueError, HTTPException) as exc:
             if pause is None:
+                if isinstance(exc, HTTPException):
+                    raise OSError("Incomplete or invalid HTTP response") from exc
                 raise
             time.sleep(pause)
 
 
-def flow_feed(end, gauge, start=START):
+def flow_feed(end, gauge, start=START, *, _timeout=70, _delays=(2, 8)):
     return get("https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items",
+               _timeout=_timeout, _delays=_delays,
                monitoring_location_id=gauge, parameter_code="00060", statistic_id="00003",
                datetime=f"{start}/{end}", limit=10000, f="json")
 

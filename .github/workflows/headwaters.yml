@@ -9,6 +9,7 @@ on:
       - 'headwaters/**.py'
       - 'headwaters/*.json'
       - 'headwaters/fresh/*.b64'
+      - 'headwaters/morning/*.b64'
       - 'headwaters/requirements.txt'
       - '.github/workflows/headwaters.yml'
 permissions:
@@ -105,6 +106,30 @@ jobs:
             git commit -m "Update Colorado forecasts for $(TZ=America/Denver date +%F)"
             git push origin HEAD:refs/heads/headwaters-data
           fi
+      - name: Compare morning readings after publishing the primary records
+        id: morning
+        if: steps.field.outcome == 'success' && github.event_name != 'push'
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          if [[ "$(date -u +%H)" < "14" && "$(TZ=America/Denver date +%F)" == "$(date -u +%F)" ]]; then
+            echo "Waiting for the 14 UTC sample"
+            exit 0
+          fi
+          python headwaters/morning_daily.py "$RUNNER_TEMP/forecast"
+          cd "$RUNNER_TEMP/forecast"
+          git add -- morning/1.0
+          if ! git diff --cached --quiet; then
+            git commit -m "Compare morning readings for $(TZ=America/Denver date +%F)"
+            git push origin HEAD:refs/heads/headwaters-data
+          fi
+          python -c 'import json,sys; sys.exit(bool(json.load(open("morning/1.0/latest.json"))["missing"]))'
+      - name: Flag an incomplete morning comparison
+        if: steps.morning.outcome == 'failure'
+        run: echo "::warning::Check morning/1.0 separately. The primary publication step finished."
+      - name: Test the historical comparisons
+        if: github.event_name == 'push'
+        run: python -m unittest discover -s studies -v
       - name: Report any failed or withheld forecasts
         run: |
           test "${{ steps.original.outcome }}" = success

@@ -1,10 +1,13 @@
 """Offline regression tests. No synthetic observation leaves the temporary directory."""
 from datetime import datetime, timedelta, timezone
+from http.client import IncompleteRead
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
+import feeds
 import field_trial as trial
 from daily import read, write
 from intervals import forecast, STATIONS
@@ -64,12 +67,44 @@ class TrialTest(TestCase):
     def test_missing_and_future_receipts(self):
         self.setup_source()
         r = self.publish(None)['current']
+        self.assertEqual(r['receipt']['state'], 'ok')
         self.assertEqual(r['curves']['trees'], r['curves']['fresh'])
         with self.assertRaises(ValueError):
             trial.validate(r, self.site, self.clock.date(), 'other')
         r['receipt']['checked'] = '2027-01-02T16:00:00+00:00'
         with self.assertRaises(ValueError):
             trial.validate(r, self.site, self.clock.date(), r['fingerprint'])
+
+    def test_probe_timeout_and_incomplete_read_keep_forecast(self):
+        self.setup_source()
+        failures = [TimeoutError(), IncompleteRead(b'partial')]
+        with patch.object(trial, 'SITES', [self.site]), patch.object(
+                trial, 'now', return_value=self.clock), patch(
+                'feeds.urlopen', side_effect=failures) as fetch, patch('feeds.time.sleep') as sleep:
+            trial.publish(self.folder)
+        self.assertEqual([c.kwargs['timeout'] for c in fetch.call_args_list], [9, 9])
+        self.assertNotIn('_timeout', fetch.call_args.args[0].full_url)
+        self.assertNotIn('_delays', fetch.call_args.args[0].full_url)
+        sleep.assert_called_once_with(1)
+        r = read(self.path)
+        self.assertEqual(r['receipt']['state'], 'unavailable')
+        self.assertIsNone(r['receipt']['observation'])
+        self.assertEqual(r['curves']['trees'], r['curves']['fresh'])
+
+    def test_malformed_response_is_unavailable(self):
+        with patch.object(trial, 'now', return_value=self.clock), patch.object(
+                trial, 'flow_feed', return_value={'links': [], 'features': {}}):
+            receipt = trial.probe(self.trial, self.clock.date(), self.site)
+        self.assertEqual(receipt['state'], 'unavailable')
+        self.assertIsNone(receipt['observation'])
+
+    def test_default_feed_retries(self):
+        responses = [BytesIO(b'{'), IncompleteRead(b'partial'), BytesIO(b'{}')]
+        with patch('feeds.urlopen', side_effect=responses) as fetch, patch(
+                'feeds.time.sleep') as sleep:
+            self.assertEqual(feeds.get('https://example.org'), {})
+        self.assertEqual([c.kwargs['timeout'] for c in fetch.call_args_list], [70, 70, 70])
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], [2, 8])
 
     def test_invalid_snapshot(self):
         self.setup_source()

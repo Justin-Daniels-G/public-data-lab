@@ -1,4 +1,4 @@
-"""Portable numeric splits and leaves for the prior-day flow challenger."""
+"""Portable numeric splits and leaves for the flow challengers."""
 import base64
 import json
 import zlib
@@ -17,7 +17,7 @@ class FrozenLead:
 
     def predict(self, x):
         if not np.isfinite(x).all():
-            raise ValueError('Prior-day features must be finite')
+            raise ValueError('Tree features must be finite')
         out = np.full(len(x), self.bias, dtype=float)
         rows = np.arange(len(x))
         for tree in self.trees:
@@ -34,15 +34,15 @@ class FrozenLead:
         return out
 
 
-def load_fresh(site):
-    encoded = (DIRECTORY / (site + '.b64')).read_bytes()
+def load_fresh(site, directory=DIRECTORY):
+    encoded = (directory / (site + '.b64')).read_bytes()
     obj = json.loads(zlib.decompress(base64.b64decode(encoded)))
     if obj['site'] != site or len(obj['leads']) != DAYS:
-        raise ValueError('Wrong prior-day model')
+        raise ValueError('Wrong tree model')
     return [FrozenLead(*lead) for lead in obj['leads']]
 
 
-def export(site, models):
+def export(site, models, directory=DIRECTORY):
     """Offline export only. Refuse to replace published artifacts."""
     def node(n):
         if n['is_leaf']:
@@ -54,6 +54,6 @@ def export(site, models):
     leads = [[float(m._baseline_prediction.item()),
               [[node(n) for n in stage[0].nodes] for stage in m._predictors]] for m in models]
     raw = json.dumps(dict(site=site, leads=leads), allow_nan=False, separators=(',', ':'))
-    DIRECTORY.mkdir(exist_ok=True)
-    with (DIRECTORY / (site + '.b64')).open('xb') as f:
+    directory.mkdir(exist_ok=True)
+    with (directory / (site + '.b64')).open('xb') as f:
         f.write(base64.encodebytes(zlib.compress(raw.encode(), 9)))

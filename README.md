@@ -1,10 +1,12 @@
 # Headwaters · Colorado river forecasts
 
+In a [ten-year replay](studies/morning.md), adding morning river readings lowered five-day mean absolute error by a median **10%** versus trees using yesterday’s daily mean. The improvement held in all 40 gauge-years. The model still missed the size of a Poudre surge. The [timing audit](studies/onsets.md) and [El Niño study](studies/climate.md) show where the evidence is weaker.
+
 In a 2024–25 replay across four Colorado gauges, boosted trees cut five-day mean absolute error by **28–37%** at three gauges compared with repeating the last available daily flow. The Poudre showed a smaller, less certain 10.9% gain. Ridge had lower error than trees at Fort Collins. The differences between trees and a single shared Transformer were uncertain at every gauge.
 
 [Compare the results](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#results) · [Explore the map](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Forecast log](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) · [Replay a missed rise](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#rises) · [Colorado broadband](#colorado-broadband-subscriptions)
 
-The [paired replay](studies/paired.md) uses 2,801 overlapping windows and accounts for the two-day reporting delay. The [daily trials](headwaters) track weather forecasts and the availability of yesterday’s reading in separate records. Each forecast must be saved before its target day. The [seven-day Poudre record](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#record) covers a different horizon.
+The [paired replay](studies/paired.md) uses 2,801 overlapping windows and accounts for the two-day reporting delay. The [daily trials](headwaters) track weather forecasts, yesterday’s daily mean and morning observations in separate records. The live test will show which inputs actually arrive in time. Each forecast must be saved before its target day. The [seven-day Poudre record](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#record) covers a different horizon.
 
 ## Colorado broadband subscriptions
 

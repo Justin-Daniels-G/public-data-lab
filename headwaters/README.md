@@ -2,9 +2,13 @@
 
 [Explore four watersheds](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html) · [Daily runs](https://github.com/Justin-Daniels-G/public-data-lab/actions/workflows/headwaters.yml) · [Regional archive](https://github.com/Justin-Daniels-G/public-data-lab/tree/headwaters-data/regional)
 
+**[Morning readings](../studies/morning.md)** · Across 14,119 overlapping forecasts in water years 2017–26, trees using morning flow cut error by a median **10%** versus trees using yesterday’s mean. The yearly refits improved on that comparison in all 40 gauge-years. The [climate study](../studies/climate.md) found little extra value from an El Niño and La Niña index at this horizon.
+
 **[Five-day results](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#results)** · In 2024–25, local trees reduced mean absolute error by 28–37% at three gauges versus repeating the last reading. The Poudre gain was smaller and less certain. At Fort Collins, ridge scored 44.07 ft³/s and trees scored 46.15 on 711 overlapping windows. All four 95% intervals for the single Transformer’s error minus tree error include zero. See the [matched dates, thresholds and uncertainty estimates](../studies/paired.md).
 
 **[Forecast log](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor)** · The v1.6 weather study continues on its original schedule. The [v1.7 trial](field_trial.py) starts independently at each gauge on its first successful scheduled or manual issue. It records when the pipeline first sees each reading. A daily check cannot determine the exact publication time. The trial tracks persistence, ridge, trees, a single Transformer, a five-seed mean, a 50/50 tree–mean blend and trees using the previous day’s flow when available. The last method falls back to the original trees if that reading is missing.
+
+The [morning trial](morning_daily.py) runs after the primary forecasts are saved. It reads a dated v1.7 issue and checks three USGS continuous discharge samples ending at 14 UTC. The [fixed trees](morning_model.py) were trained only on targets through 2022. If any sample is absent or rejected, the morning model and the comparison that repeats the latest flow both use the v1.7 prior-day curve. The trial keeps its own launch date and scores only its own forecasts. [Early crossing checks](../studies/onsets.md) distinguish detection from advance notice.
 
 The log shows forecasts immediately. It opens aggregate comparisons after 30 distinct scored target dates per gauge. That display threshold alone cannot justify a model change. Assess independent runoff events, missed rises and false alarms separately.
 
@@ -185,6 +189,8 @@ Run `python regional.py` for the frozen comparison and `python regional.py ../bu
 | Jan 1, 2027 | 1.4 | Roaring Fork, boosted trees and adaptive ranges | [First four-river forecasts](https://github.com/Justin-Daniels-G/public-data-lab/tree/71e5d3f285e23493610c0bab4e4a80a1ddd03b20/runoff/1.4) |
 | Jan 1, 2027 | 1.5 | Shared four-river Transformer versus local boosted trees | [First paired issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/88ba331f3d7f841afcaeff81011a2cf17639caa5/pooled/1.5) |
 | Jan 1, 2027 | 1.6 | Weather cross-attention and high-flow diagnostics | [First weather issues](https://github.com/Justin-Daniels-G/public-data-lab/tree/a06683ece19a6a52436894a696cfad30a37f7f15/weather/1.6) |
+
+The [v1.7 daily comparison](../studies/paired.md) and [morning comparison](../studies/morning.md) each start with their first successful issue at each gauge. The [forecast log](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#monitor) shows these dates separately.
 
 ## Seven-day study · Cache la Poudre River
 

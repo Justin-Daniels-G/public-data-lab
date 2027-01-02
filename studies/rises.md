@@ -2,6 +2,8 @@
 
 **Try fresher local observations first.** In a Poudre River replay, adding the previous day’s mean reduced average error from 65.30 to 59.70 ft³/s and helped in all ten water years. Whether that reading arrives before the forecast is due remains an open question. [Explore the morning of the rise](https://justin-daniels-g.github.io/Justin-Daniels-G/headwaters.html#rises).
 
+[Morning readings](morning.md) extend the comparison to within-day flow changes. The [timing audit](onsets.md) checks whether forecasts preceded a crossing. The [El Niño study](climate.md) tests whether seasonal climate information adds skill over five days.
+
 ## Three reasons the June example is difficult
 
 1. **The model sees very few similar rises.** For the frozen Poudre model, 4,041 of 4,513 training windows started below the 2010–22 90th percentile of 542.3 ft³/s. Only 166 reached it, in 35 runs of consecutive cutoff dates. A much narrower filter chosen after seeing June 2024 finds 14 windows starting at 115 or less and reaching at least 987. They form four runs. These counts describe overlapping windows and do not establish a cause.

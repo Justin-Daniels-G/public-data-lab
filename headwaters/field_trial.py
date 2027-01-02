@@ -28,7 +28,11 @@ def probe(directory, today, site):
     start, end = today - 7 * DAY, today - DAY
     samples, state = {}, "ok"
     try:
-        flow = flow_feed(end, gauge, str(start))
+        # Four serial optional requests share the job with the main forecasts.
+        flow = flow_feed(end, gauge, str(start), _timeout=9, _delays=(1,))
+        if not isinstance(flow, dict) or not all(
+                isinstance(flow.get(key), list) for key in ('links', 'features')):
+            raise ValueError("Malformed daily response")
         values, statuses = readings(flow, gauge)
         modified = {f['properties']['time']: f['properties'].get('last_modified')
                     for f in flow['features']}
@@ -107,7 +111,7 @@ def issue(source, site, today, receipt, lock):
     return record
 
 
-def score(records, outcomes, today):
+def score(records, outcomes, today, names=NAMES):
     """Average within target day first, and separately within each lead."""
     seen = available(outcomes, today)
     grouped, leads = defaultdict(list), [[] for _ in range(DAYS)]
@@ -122,12 +126,12 @@ def score(records, outcomes, today):
                 observed = seen[target][0]
                 if not np.isfinite(observed) or observed < 0:
                     raise ValueError('Invalid outcome')
-                errors = [abs(record['curves'][k][i] - observed) for k in NAMES]
+                errors = [abs(record['curves'][k][i] - observed) for k in names]
                 grouped[target].append(errors)
                 leads[i].append(errors)
 
     def mae(rows):
-        return dict(zip(NAMES, np.mean(rows, axis=0).round(4).tolist())) if rows else None
+        return dict(zip(names, np.mean(rows, axis=0).round(4).tolist())) if rows else None
 
     return dict(dates=len(grouped), issues=len(records), pending=pending, overdue=overdue,
                 pairs=sum(map(len, leads)), freshUsed=sum(
